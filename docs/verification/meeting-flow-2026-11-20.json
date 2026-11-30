@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-20",
+  "apk": "magam-fairy-meeting-flow-debug.apk",
+  "sha256": "1c0d4536c005f1ab93e7ae32b3f28b9ae7078dc47f8b7bf907a882a025cb74f9",
+  "environment": "online",
+  "unitTests": 32,
+  "unitFailures": 0,
+  "lint": "passed",
+  "androidScenarios": {
+    "MeetingFlowTest": "passed after rotation restoration changes",
+    "CollaborationFlowTest": "passed",
+    "ClassroomStructureTest": "passed",
+    "RemainingFeaturesFlowTest": "passed",
+    "DesignRevisionTest": "passed"
+  },
+  "serverRequests": {
+    "collaboration": 63,
+    "featuresWithMeetingMetadata": 83
+  },
+  "firestoreRulesDeployment": "passed: magamyojung-7f7a4, firestore:rules only",
+  "reminders": "app inbox only; no OS push or background alarm",
+  "initialTestIssues": [
+    "locale-dependent picker cancel matcher corrected",
+    "targeted notice verification query corrected to use recipient constraint",
+    "hidden choice label matcher corrected"
+  ],
+  "uiIssueFixed": "rotation restored Activity chrome over meeting footer; re-render after restoration",
+  "installedDevice": "emulator-5554",
+  "installedAtKST": "2026-11-20 19:48:54",
+  "install": "adb install -r: Success; cold launch Status ok; existing app data preserved; temporary threshold settings restored"
+}

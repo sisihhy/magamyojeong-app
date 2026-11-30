@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="520dp" android:orientation="vertical" android:padding="20dp" android:background="@color/white">
+    <TextView style="@style/Magam.Section" android:text="담당자 선택" android:layout_marginTop="0dp" />
+    <EditText android:id="@+id/member_search" style="@style/Magam.Input" android:hint="이름 검색" android:singleLine="true" android:inputType="text" />
+    <ListView android:id="@+id/member_choices" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:choiceMode="multipleChoice" android:divider="@android:color/transparent" android:dividerHeight="4dp" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/apply_assignees" style="@style/Magam.PrimaryButton" android:text="선택 완료" />
+</LinearLayout>

@@ -1,0 +1,253 @@
+<?xml version="1.0" ?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+    <LinearLayout android:id="@+id/screen_content" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout
+            android:id="@+id/header"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:background="@color/white">
+            <ImageButton
+                android:id="@+id/back"
+                android:layout_width="38dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_back"
+                android:background="@android:color/transparent"
+                android:padding="9dp"
+                android:contentDescription="@string/classroom_activity_main_contentDescription_78"
+                app:tint="@color/black"/>
+            <ImageView
+                android:id="@+id/logo"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/logo_magam_fairy"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"/>
+            <TextView
+                android:id="@+id/header_title"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="@string/classroom_activity_main_text_79"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/black"/>
+            <FrameLayout android:id="@+id/bell_container" android:layout_width="38dp" android:layout_height="48dp">
+            <ImageButton
+                android:id="@+id/bell"
+                android:layout_width="38dp"
+                android:layout_height="48dp"
+                android:src="@drawable/figma_bell"
+                android:background="@android:color/transparent"
+                android:padding="7dp"
+                android:contentDescription="@string/classroom_activity_main_contentDescription_81"
+                app:tint="@color/black"/>
+            <TextView android:id="@+id/unread_badge" android:layout_width="wrap_content" android:layout_height="16dp" android:layout_gravity="top|end" android:layout_marginTop="3dp" android:gravity="center" android:minWidth="16dp" android:textSize="9sp" android:textColor="@color/black" android:background="@drawable/bg_soft" android:visibility="gone"/>
+            </FrameLayout>
+            <ImageButton
+                android:id="@+id/task_detail_menu"
+                android:layout_width="38dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_more_vert"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="업무 메뉴"
+                android:visibility="gone"
+                app:tint="@color/black" />
+            <TextView
+                android:id="@+id/account"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:gravity="center"
+                android:textSize="12sp"
+                android:textColor="@color/black"
+                android:textStyle="bold"
+                android:background="@drawable/bg_soft"
+                android:contentDescription="@string/classroom_activity_main_contentDescription_82"/>
+        </LinearLayout>
+        <ProgressBar
+            android:id="@+id/loading"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:indeterminate="true"
+            android:visibility="gone"
+            android:indeterminateTint="@color/black"/>
+        <LinearLayout
+            android:id="@+id/query_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="15dp"
+            android:visibility="gone">
+            <TextView android:id="@+id/error_text" style="@style/Magam.Muted" android:textColor="@color/danger"/>
+            <Button
+                android:id="@+id/retry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/classroom_activity_main_text_83"/>
+        </LinearLayout>
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/nav_host_fragment"
+            android:name="androidx.navigation.fragment.NavHostFragment"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            app:defaultNavHost="true"
+            app:navGraph="@navigation/mobile_navigation"/>
+    </LinearLayout>
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/nav_card"
+        android:layout_width="320dp"
+        android:layout_height="52dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="8dp"
+        app:cardCornerRadius="38dp"
+        app:cardPreventCornerOverlap="false"
+        app:cardBackgroundColor="@color/white"
+        app:cardElevation="3dp"
+        app:strokeWidth="0dp"
+        app:strokeColor="@color/line">
+        <com.jsh.magamyojeong.ui.DesignNavigationView
+            android:id="@+id/nav"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="4dp"
+            android:background="@color/white"
+            app:menu="@menu/bottom_nav"
+            app:labelVisibilityMode="labeled"
+            app:itemIconSize="21dp"
+            app:itemIconTint="@color/chip_text"
+            app:itemTextColor="@color/chip_text"
+            app:itemTextAppearanceActive="@style/Magam.NavText"
+            app:itemTextAppearanceInactive="@style/Magam.NavText"
+            app:itemActiveIndicatorStyle="@style/Magam.NavIndicator"
+            android:minHeight="0dp"
+            app:itemPaddingTop="6dp"
+            app:itemPaddingBottom="6dp"
+            app:activeIndicatorLabelPadding="2dp"/>
+    </com.google.android.material.card.MaterialCardView>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/add_button" android:layout_width="66dp" android:layout_height="40dp"
+        android:layout_gravity="bottom|end" android:layout_marginEnd="20dp" android:layout_marginBottom="80dp"
+        android:text="등록" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/white"
+        android:contentDescription="등록 메뉴 열기" android:paddingStart="8dp" android:paddingEnd="14dp"
+        android:minWidth="0dp" android:minHeight="0dp" android:insetTop="0dp" android:insetBottom="0dp"
+        app:icon="@drawable/figma_add" app:iconSize="20dp" app:iconPadding="2dp" app:iconTint="@color/white"
+        app:cornerRadius="100dp" app:backgroundTint="@color/primary"/>
+    <FrameLayout
+        android:id="@+id/quick_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#7313171E"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="12dp">
+        <LinearLayout
+            android:id="@+id/quick_menu"
+            android:layout_width="275dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="13dp"
+            android:layout_marginBottom="169dp"
+            android:padding="15dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_white"
+            android:elevation="8dp">
+            <TextView
+                android:id="@+id/quick_task"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:gravity="center_vertical"
+                android:drawableStart="@drawable/ic_work"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/black"
+                android:text="@string/classroom_activity_main_text_85"
+                android:contentDescription="@string/classroom_activity_main_contentDescription_86"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/black"/>
+            <TextView
+                android:id="@+id/quick_material"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:gravity="center_vertical"
+                android:drawableStart="@drawable/ic_upload"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/black"
+                android:text="@string/classroom_activity_main_text_87"
+                android:contentDescription="@string/classroom_activity_main_contentDescription_88"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/black"/>
+            <TextView
+                android:id="@+id/quick_meeting"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:gravity="center_vertical"
+                android:drawableStart="@drawable/ic_calendar"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/black"
+                android:text="@string/classroom_activity_main_text_89"
+                android:contentDescription="@string/classroom_activity_main_contentDescription_90"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/black"/>
+            <TextView
+                android:id="@+id/quick_announcement"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:gravity="center_vertical"
+                android:drawableStart="@drawable/ic_notice"
+                android:drawablePadding="12dp"
+                android:drawableTint="@color/black"
+                android:text="공지사항 등록"
+                android:contentDescription="공지사항 등록"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/black"
+                android:visibility="gone"/>
+        </LinearLayout>
+        <ImageButton
+            android:id="@+id/quick_close"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="23dp"
+            android:layout_marginBottom="93dp"
+            android:padding="17dp"
+            android:contentDescription="@string/classroom_activity_main_contentDescription_91"
+            android:src="@drawable/ic_close"/>
+    </FrameLayout>
+    <LinearLayout android:id="@+id/form_page" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:background="@color/white" android:elevation="20dp" android:visibility="gone"
+        android:clickable="true" android:focusable="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingHorizontal="16dp">
+            <ImageButton android:id="@+id/form_back" android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp"
+                android:src="@drawable/ic_back" app:tint="@color/black" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="등록 취소하고 돌아가기"/>
+            <TextView android:id="@+id/form_page_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:textColor="@color/black" android:textSize="20sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/registration_mode" style="@style/Magam.SecondaryButton" android:layout_marginHorizontal="20dp" android:visibility="gone"/>
+        <FrameLayout android:id="@+id/form_content" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    </LinearLayout>
+    <include
+        android:id="@+id/announcement_detail_page"
+        layout="@layout/view_announcement_detail"
+        android:visibility="gone" />
+</FrameLayout>

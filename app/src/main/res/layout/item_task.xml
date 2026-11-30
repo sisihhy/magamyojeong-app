@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Magam.Card" app:cardBackgroundColor="@color/white" app:cardCornerRadius="0dp"
+    android:id="@+id/card"
+    android:clickable="true"
+    android:focusable="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="8dp" android:paddingVertical="12dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <View android:id="@+id/priority_dot" android:layout_width="6dp" android:layout_height="6dp" android:layout_marginEnd="4dp"/>
+            <TextView
+                android:id="@+id/task_title"
+                style="@style/Magam.Body"
+                android:text=""
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:textStyle="normal"
+                android:textSize="14sp" android:fontFamily="@font/asta"
+                android:maxLines="1"
+                android:ellipsize="end"/>
+            <TextView android:textSize="10sp" android:paddingHorizontal="6dp" android:paddingVertical="3dp" android:id="@+id/status" style="@style/Magam.Pill" android:text=""/>
+        </LinearLayout>
+        <Space android:layout_width="1dp" android:layout_height="0dp"/>
+        <TextView android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:paddingStart="10dp" android:id="@+id/task_meta" style="@style/Magam.Muted" android:text=""/>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="12dp" android:background="@color/line"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

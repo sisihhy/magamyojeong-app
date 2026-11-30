@@ -1,0 +1,94 @@
+<?xml version="1.0" ?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/white">
+<ScrollView
+    android:id="@+id/screen_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:clipToPadding="false">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="20dp">
+        <include android:id="@+id/missing" layout="@layout/view_empty"/>
+        <LinearLayout android:id="@+id/task_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="6dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/priority_badge" style="@style/Magam.Pill" android:layout_width="wrap_content" android:text="" android:background="@drawable/bg_soft" />
+                <TextView android:id="@+id/due_badge" style="@style/Magam.Pill" android:layout_width="wrap_content" android:layout_marginStart="6dp" android:text="" android:textColor="@color/danger" android:background="@drawable/bg_due" />
+            </LinearLayout>
+            <TextView android:id="@+id/task_title" style="@style/Magam.Body" android:layout_marginTop="10dp" android:text="" android:textSize="23sp" android:textStyle="bold" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="15dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/task_stage" style="@style/Magam.Body" android:layout_width="0dp" android:layout_weight="1" android:text="" android:textColor="@color/primary" android:textStyle="bold" />
+                <TextView android:id="@+id/task_stage_count" style="@style/Magam.Muted" android:layout_width="wrap_content" android:text="" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/task_progress_segments" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="7dp" android:orientation="horizontal" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/task_tabs" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="20dp" android:orientation="horizontal">
+            <TextView android:id="@+id/task_tab_details" style="@style/Magam.Body" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="상세" android:textStyle="bold" android:textColor="@color/primary" />
+            <TextView android:id="@+id/task_tab_history" style="@style/Magam.Body" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="기록 0" android:textColor="@color/muted" />
+        </LinearLayout>
+        <View android:id="@+id/task_tab_line" android:layout_width="match_parent" android:layout_height="2dp" android:background="@color/line" />
+        <LinearLayout android:id="@+id/task_details_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="14dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:orientation="vertical" android:padding="13dp" android:background="@drawable/bg_panel">
+                    <TextView style="@style/Magam.Muted" android:text="마감일" />
+                    <TextView android:id="@+id/task_due" style="@style/Magam.Body" android:layout_marginTop="5dp" android:text="" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical" android:padding="13dp" android:background="@drawable/bg_panel">
+                    <TextView style="@style/Magam.Muted" android:text="검토자" />
+                    <TextView android:id="@+id/task_reviewer" style="@style/Magam.Body" android:layout_marginTop="5dp" android:text="" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" android:padding="13dp" android:background="@drawable/bg_panel">
+                <TextView style="@style/Magam.Muted" android:text="담당자" />
+                <TextView android:id="@+id/task_assignees" style="@style/Magam.Body" android:layout_marginTop="5dp" android:text="" android:textStyle="bold" />
+            </LinearLayout>
+            <TextView android:id="@+id/request_label" style="@style/Magam.Body" android:layout_marginTop="20dp" android:text="요청 내용" android:textStyle="bold" />
+            <TextView android:id="@+id/request_content" style="@style/Magam.Body" android:layout_marginTop="7dp" android:text="" />
+            <TextView android:id="@+id/criteria_label" style="@style/Magam.Body" android:layout_marginTop="18dp" android:text="완료 기준" android:textStyle="bold" />
+            <TextView android:id="@+id/criteria_content" style="@style/Magam.Body" android:layout_marginTop="7dp" android:text="" />
+            <TextView android:id="@+id/file_condition" style="@style/Magam.Muted" android:layout_marginTop="6dp" android:text="" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/task_history_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="16dp" android:visibility="gone">
+            <LinearLayout android:id="@+id/task_history_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <TextView android:id="@+id/task_history_hint" style="@style/Magam.Muted" android:layout_marginTop="18dp" android:gravity="center" android:text="" android:visibility="gone" />
+            <TextView android:id="@+id/progress_note" style="@style/Magam.Muted" android:layout_marginTop="14dp" android:text="" />
+            <TextView android:id="@+id/result_title" style="@style/Magam.Section" android:text="완료 결과" />
+            <com.google.android.material.card.MaterialCardView style="@style/Magam.Card" android:id="@+id/result_card">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="15dp">
+                    <TextView android:id="@+id/completion_note" style="@style/Magam.Body" android:text="" />
+                    <Space android:layout_width="1dp" android:layout_height="8dp" />
+                    <TextView android:id="@+id/completed_by" style="@style/Magam.Muted" android:text="" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/result_files" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" android:overScrollMode="never" />
+            <TextView android:id="@+id/progress_share_hint" style="@style/Magam.Muted" android:layout_marginTop="14dp" android:text="현재 진행 상황을 기록으로 남기면 팀원이 확인할 수 있어요." />
+            <com.google.android.material.button.MaterialButton android:id="@+id/share_progress" style="@style/Magam.SecondaryButton" android:text="진행 내용 기록" />
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/approve_task" style="@style/Magam.Button" android:text="완료 승인"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/request_changes" style="@style/Magam.SecondaryButton" android:text="보완 요청"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/reopen_task" style="@style/Magam.SecondaryButton" android:text="결과 수정 · 업무 다시 열기"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/remind_task" style="@style/Magam.SecondaryButton" android:text="담당자에게 리마인드 보내기"/>
+        <TextView
+            android:id="@+id/readonly_hint"
+            style="@style/Magam.Muted"
+            android:text="@string/classroom_fragment_task_detail_text_11"/>
+    </LinearLayout>
+</ScrollView>
+<View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
+<LinearLayout android:id="@+id/task_footer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical" android:paddingHorizontal="16dp" android:paddingTop="10dp" android:paddingBottom="12dp">
+    <com.google.android.material.button.MaterialButton android:id="@+id/related_materials" style="@style/Magam.SecondaryButton" android:text="자료실 보기" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="8dp" android:layout_marginTop="0dp" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/task_action" style="@style/Magam.PrimaryButton" android:text="업무 시작하기" android:layout_width="0dp" android:layout_weight="1" android:layout_marginTop="0dp" />
+</LinearLayout>
+</LinearLayout>

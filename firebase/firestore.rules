@@ -1,0 +1,273 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function membership(p, u) { return /databases/$(database)/documents/project_members/$(p + ':' + u); }
+    function member(p) { return signed() && exists(membership(p, request.auth.uid)); }
+    function leader(p) { return member(p) && get(membership(p, request.auth.uid)).data.role == 'LEADER'; }
+    function text(s, max) { return s is string && s.size() > 0 && s.size() <= max && s.matches('(?s).*\\S.*'); }
+    function resultFor(t, taskId) {
+      return 'completionMaterialId' in t
+        && getAfter(/databases/$(database)/documents/materials/$(t.completionMaterialId)).data.relatedTaskId == taskId
+        && getAfter(/databases/$(database)/documents/materials/$(t.completionMaterialId)).data.projectId == t.projectId
+        && getAfter(/databases/$(database)/documents/materials/$(t.completionMaterialId)).data.uploadedBy == request.auth.uid;
+    }
+    function validProfileEmail() {
+      return request.auth.token.get('email', null) == null
+        ? !('email' in request.resource.data)
+        : 'email' in request.resource.data && text(request.resource.data.email,254)
+          && request.resource.data.email == request.auth.token.email;
+    }
+    match /users/{uid} {
+      allow read: if signed() && request.auth.uid == uid;
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['name','email','createdAt']) && validProfileEmail() && text(request.resource.data.name,30) && request.resource.data.createdAt == request.time;
+      allow update: if signed() && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','email']) && validProfileEmail() && text(request.resource.data.name,30);
+    }
+    match /project_invites/{code} {
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed() && code.matches('[A-HJ-NP-Z2-9]{8}') && request.resource.data.keys().hasOnly(['projectId','createdBy']) && request.resource.data.createdBy == request.auth.uid && getAfter(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.createdBy == request.auth.uid;
+    }
+    match /projects/{id} {
+      allow get: if member(id);
+      allow create: if signed() && request.resource.data.keys().hasAll(['projectName','description','inviteCode','createdBy','createdAt','updatedAt']) && request.resource.data.keys().hasOnly(['projectName','description','inviteCode','createdBy','createdAt','updatedAt','deadline']) && text(request.resource.data.projectName,80) && request.resource.data.description is string && request.resource.data.description.size() <= 2000 && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time && (!('deadline' in request.resource.data) || request.resource.data.deadline is timestamp) && getAfter(membership(id,request.auth.uid)).data.role == 'LEADER' && getAfter(/databases/$(database)/documents/project_invites/$(request.resource.data.inviteCode)).data.projectId == id;
+    }
+    match /project_members/{id} {
+      allow get: if signed() && (resource == null || resource.data.userId == request.auth.uid || member(resource.data.projectId));
+      allow list: if signed() && (resource.data.userId == request.auth.uid || member(resource.data.projectId));
+      allow create: if signed() && request.resource.data.keys().hasAll(['projectId','userId','displayName','role','joinedAt']) && request.resource.data.keys().hasOnly(['projectId','userId','displayName','role','joinedAt','joinCode']) && request.resource.data.userId == request.auth.uid && id == request.resource.data.projectId + ':' + request.auth.uid && text(request.resource.data.displayName,30) && request.resource.data.joinedAt == request.time && (
+        (request.resource.data.role == 'LEADER' && getAfter(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.createdBy == request.auth.uid)
+        || (request.resource.data.role == 'MEMBER' && request.resource.data.joinCode is string && get(/databases/$(database)/documents/project_invites/$(request.resource.data.joinCode)).data.projectId == request.resource.data.projectId));
+    }
+    function assigned(t) { return request.auth.uid in t.get('assigneeIds', [t.assigneeId]); }
+    function validPeople(p, ids) {
+      return ids is list && ids.size() > 0 && ids.size() <= 10 && ids.toSet().size() == ids.size()
+        && (ids.size() <= 0 || (ids[0] is string && exists(membership(p, ids[0]))))
+        && (ids.size() <= 1 || (ids[1] is string && exists(membership(p, ids[1]))))
+        && (ids.size() <= 2 || (ids[2] is string && exists(membership(p, ids[2]))))
+        && (ids.size() <= 3 || (ids[3] is string && exists(membership(p, ids[3]))))
+        && (ids.size() <= 4 || (ids[4] is string && exists(membership(p, ids[4]))))
+        && (ids.size() <= 5 || (ids[5] is string && exists(membership(p, ids[5]))))
+        && (ids.size() <= 6 || (ids[6] is string && exists(membership(p, ids[6]))))
+        && (ids.size() <= 7 || (ids[7] is string && exists(membership(p, ids[7]))))
+        && (ids.size() <= 8 || (ids[8] is string && exists(membership(p, ids[8]))))
+        && (ids.size() <= 9 || (ids[9] is string && exists(membership(p, ids[9]))))
+      ;
+    }
+    function validAssignment(t) {
+      return validPeople(t.projectId, t.assigneeIds) && t.assigneeIds.size() <= 8 && t.assigneeId in t.assigneeIds
+        && text(t.assigneeName, 500) && exists(membership(t.projectId, t.reviewerId));
+    }
+    function validRequest(t) {
+      return text(t.title,120) && t.description is string && t.description.size() <= 2000
+        && t.dueDate is timestamp && t.priority in ['HIGH','NORMAL','LOW']
+        && t.completionCriteria is string && t.completionCriteria.size() <= 2000;
+    }
+    match /tasks/{id} {
+      allow read: if member(resource.data.projectId);
+      allow create: if member(request.resource.data.projectId)
+        && request.resource.data.keys().hasAll(['projectId','title','description','assigneeId','assigneeName','assigneeIds','priority','reviewerId','completionCriteria','dueDate','status','requireAttachment','createdBy','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['projectId','title','description','assigneeId','assigneeName','assigneeIds','priority','reviewerId','completionCriteria','dueDate','status','requireAttachment','createdBy','createdAt','updatedAt'])
+        && validRequest(request.resource.data) && validAssignment(request.resource.data)
+        && request.resource.data.requireAttachment is bool && request.resource.data.status == 'NOT_STARTED'
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (leader(request.resource.data.projectId) || (request.resource.data.assigneeIds == [request.auth.uid]
+          && request.resource.data.requireAttachment == false
+          && get(membership(request.resource.data.projectId,request.resource.data.reviewerId)).data.role == 'LEADER'));
+      allow delete: if leader(resource.data.projectId) && resource.data.status in ['NOT_STARTED','IN_PROGRESS']
+        && !('completionNote' in resource.data) && !('completionMaterialId' in resource.data);
+      allow update: if member(resource.data.projectId) && resource.data.status in ['NOT_STARTED','IN_PROGRESS']
+        && request.resource.data.updatedAt == request.time && validRequest(request.resource.data)
+        && ((resource.data.createdBy == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','description','dueDate','priority','completionCriteria','updatedAt']))
+          || (leader(resource.data.projectId) && validAssignment(request.resource.data)
+            && request.resource.data.requireAttachment is bool
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','description','dueDate','priority','completionCriteria','assigneeId','assigneeName','assigneeIds','reviewerId','requireAttachment','updatedAt'])));
+      allow update: if member(resource.data.projectId) && assigned(resource.data)
+        && request.resource.data.updatedAt == request.time && (
+        (resource.data.status == 'NOT_STARTED' && request.resource.data.status == 'IN_PROGRESS'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']))
+        || (resource.data.status == 'IN_PROGRESS' && request.resource.data.status == 'IN_REVIEW'
+          && exists(membership(resource.data.projectId,request.resource.data.reviewerId))
+          && !(request.resource.data.reviewerId in resource.data.get('assigneeIds',[resource.data.assigneeId]))
+          && (resource.data.get('reviewerId','') == '' ?
+            get(membership(resource.data.projectId,request.resource.data.reviewerId)).data.role == 'LEADER'
+            : request.resource.data.reviewerId == resource.data.reviewerId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','completionNote','completedBy','submittedAt','completionMaterialId','reviewNote','reviewerId'])
+          && text(request.resource.data.completionNote,500) && request.resource.data.completedBy == request.auth.uid
+          && request.resource.data.submittedAt == request.time && request.resource.data.reviewNote == ''
+          && ((!resource.data.requireAttachment && !('completionMaterialId' in request.resource.data)) || resultFor(request.resource.data,id)))
+      );
+      allow update: if member(resource.data.projectId) && assigned(resource.data) && resource.data.status == 'IN_PROGRESS'
+        && text(request.resource.data.progressNote,500) && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['progressNote','updatedAt']);
+      allow update: if member(resource.data.projectId) && resource.data.status == 'IN_REVIEW'
+        && resource.data.reviewerId == request.auth.uid && !assigned(resource.data)
+        && request.resource.data.status in ['DONE','IN_PROGRESS']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewNote','reviewedBy','reviewedAt','completedAt','updatedAt'])
+        && request.resource.data.updatedAt == request.time && request.resource.data.reviewedAt == request.time
+        && request.resource.data.reviewedBy == request.auth.uid && request.resource.data.reviewNote is string
+        && request.resource.data.reviewNote.size() <= 500
+        && (request.resource.data.status == 'DONE' ? request.resource.data.completedAt == request.time
+            : text(request.resource.data.reviewNote,500) && !('completedAt' in request.resource.data));
+      allow update: if leader(resource.data.projectId) && resource.data.status == 'DONE'
+        && request.resource.data.status == 'IN_PROGRESS' && !('completedAt' in request.resource.data)
+        && request.resource.data.reviewNote == '결과 수정으로 다시 열린 업무예요. 수정 후 재검토를 요청해 주세요.'
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','completedAt','reviewNote','updatedAt']);
+    }
+    match /announcements/{id} {
+      allow read: if member(resource.data.projectId) &&
+        (resource.data.audience == 'ALL' || request.auth.uid in resource.data.recipientIds);
+      function validNotice(t) {
+        return t.keys().hasAll(['projectId','title','body','audience','recipientIds','createdBy','createdAt','updatedAt'])
+          && t.keys().hasOnly(['projectId','title','body','audience','recipientIds','createdBy','createdAt','updatedAt'])
+          && text(t.title,120) && text(t.body,2000) && t.updatedAt == request.time
+          && (t.audience == 'ALL' ? t.recipientIds == [] : t.audience == 'SELECTED'
+            && validPeople(t.projectId,t.recipientIds) && request.auth.uid in t.recipientIds);
+      }
+      allow create: if leader(request.resource.data.projectId) && validNotice(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time;
+      allow update: if leader(resource.data.projectId) && validNotice(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','audience','recipientIds','updatedAt']);
+      allow delete: if leader(resource.data.projectId);
+    }
+    function attendeeShape(t) {
+      let ids = t.get('attendeeIds', []);
+      return ids is list && ids.size() <= 10 && ids.toSet().size() == ids.size()
+        && (ids.size() < 1 || ids[0] is string) && (ids.size() < 2 || ids[1] is string)
+        && (ids.size() < 3 || ids[2] is string) && (ids.size() < 4 || ids[3] is string)
+        && (ids.size() < 5 || ids[4] is string) && (ids.size() < 6 || ids[5] is string)
+        && (ids.size() < 7 || ids[6] is string) && (ids.size() < 8 || ids[7] is string)
+        && (ids.size() < 9 || ids[8] is string) && (ids.size() < 10 || ids[9] is string);
+    }
+    function meetingDetails(t) {
+      return attendeeShape(t) && t.get('meetingMode','IN_PERSON') in ['IN_PERSON','ONLINE']
+        && t.get('location','') is string && t.get('location','').size() <= 500
+        && t.get('memo','') is string && t.get('memo','').size() <= 2000
+        && t.get('reminderMinutes',-1) in [-1,0,5,10,30,60];
+    }
+    function range(t) { return t.startAt is timestamp && t.endAt is timestamp && t.endAt > t.startAt; }
+    function validPollOption(id,p,poll) {
+      let o = getAfter(/databases/$(database)/documents/meeting_poll_options/$(id)).data;
+      return o.projectId == p && o.pollId == poll && range(o);
+    }
+    function pollOptionsValid(t,id) {
+      return t.optionIds is list && t.optionIds.size() >= 2 && t.optionIds.size() <= 5
+        && t.optionIds.toSet().size() == t.optionIds.size()
+        && (t.optionIds.size() <= 0 || validPollOption(t.optionIds[0],t.projectId,id))
+        && (t.optionIds.size() <= 1 || validPollOption(t.optionIds[1],t.projectId,id))
+        && (t.optionIds.size() <= 2 || validPollOption(t.optionIds[2],t.projectId,id))
+        && (t.optionIds.size() <= 3 || validPollOption(t.optionIds[3],t.projectId,id))
+        && (t.optionIds.size() <= 4 || validPollOption(t.optionIds[4],t.projectId,id))
+      ;
+    }
+    match /calendar_events/{id} {
+      allow read: if member(resource.data.projectId);
+      allow create: if member(request.resource.data.projectId)
+        && request.resource.data.keys().hasAll(['projectId','title','eventType','startAt','endAt','createdBy','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['projectId','title','eventType','startAt','endAt','createdBy','createdAt','updatedAt','sourcePollId','meetingMode','location','memo','attendeeIds','reminderMinutes'])
+        && meetingDetails(request.resource.data) && text(request.resource.data.title,120) && range(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && ((request.resource.data.eventType == 'GENERAL' && !('sourcePollId' in request.resource.data))
+          || (request.resource.data.eventType == 'MEETING' && leader(request.resource.data.projectId)
+            && request.resource.data.sourcePollId == id
+            && getAfter(/databases/$(database)/documents/meeting_polls/$(id)).data.status == 'CONFIRMED'
+            && getAfter(/databases/$(database)/documents/meeting_polls/$(id)).data.projectId == request.resource.data.projectId
+            && getAfter(/databases/$(database)/documents/meeting_polls/$(id)).data.title == request.resource.data.title
+            && getAfter(/databases/$(database)/documents/meeting_poll_options/$(getAfter(/databases/$(database)/documents/meeting_polls/$(id)).data.selectedOptionId)).data.startAt == request.resource.data.startAt
+            && getAfter(/databases/$(database)/documents/meeting_poll_options/$(getAfter(/databases/$(database)/documents/meeting_polls/$(id)).data.selectedOptionId)).data.endAt == request.resource.data.endAt));
+      allow update: if member(resource.data.projectId)
+        && (leader(resource.data.projectId) || (resource.data.createdBy == request.auth.uid && resource.data.eventType == 'GENERAL'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','startAt','endAt','updatedAt','meetingMode','location','memo','attendeeIds','reminderMinutes'])
+        && meetingDetails(request.resource.data) && text(request.resource.data.title,120) && range(request.resource.data) && request.resource.data.updatedAt == request.time;
+      allow delete: if member(resource.data.projectId)
+        && (leader(resource.data.projectId) || (resource.data.createdBy == request.auth.uid && resource.data.eventType == 'GENERAL'))
+        && (resource.data.eventType == 'GENERAL' || getAfter(/databases/$(database)/documents/meeting_polls/$(resource.data.sourcePollId)).data.status == 'CLOSED');
+    }
+    match /meeting_polls/{id} {
+      allow read: if member(resource.data.projectId);
+      allow create: if leader(request.resource.data.projectId)
+        && request.resource.data.keys().hasAll(['projectId','title','description','status','createdBy','createdAt','updatedAt','optionIds'])
+        && request.resource.data.keys().hasOnly(['projectId','title','description','status','createdBy','createdAt','updatedAt','optionIds','closesAt','attendeeIds'])
+        && text(request.resource.data.title,120) && request.resource.data.description is string && request.resource.data.description.size() <= 2000
+        && request.resource.data.status == 'OPEN' && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && (!('closesAt' in request.resource.data) || (request.resource.data.closesAt is timestamp && request.resource.data.closesAt > request.time))
+        && attendeeShape(request.resource.data) && pollOptionsValid(request.resource.data,id);
+      allow update: if leader(resource.data.projectId) && request.resource.data.updatedAt == request.time && (
+        (resource.data.status == 'OPEN' && request.resource.data.status == 'CLOSED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']))
+        || (resource.data.status == 'OPEN' && request.resource.data.status == 'CONFIRMED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','selectedOptionId','updatedAt'])
+          && request.resource.data.selectedOptionId in resource.data.optionIds
+          && getAfter(/databases/$(database)/documents/calendar_events/$(id)).data.sourcePollId == id
+          && getAfter(/databases/$(database)/documents/calendar_events/$(id)).data.projectId == resource.data.projectId
+          && getAfter(/databases/$(database)/documents/calendar_events/$(id)).data.startAt == get(/databases/$(database)/documents/meeting_poll_options/$(request.resource.data.selectedOptionId)).data.startAt
+          && getAfter(/databases/$(database)/documents/calendar_events/$(id)).data.endAt == get(/databases/$(database)/documents/meeting_poll_options/$(request.resource.data.selectedOptionId)).data.endAt)
+        || (resource.data.status == 'CONFIRMED' && request.resource.data.status == 'CLOSED'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+          && !existsAfter(/databases/$(database)/documents/calendar_events/$(id)))
+      );
+    }
+    match /meeting_poll_options/{id} {
+      allow read: if member(resource.data.projectId);
+      allow create: if leader(request.resource.data.projectId) && request.resource.data.keys().hasAll(['projectId','pollId','startAt','endAt'])
+        && request.resource.data.keys().hasOnly(['projectId','pollId','startAt','endAt']) && range(request.resource.data)
+        && getAfter(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data.projectId == request.resource.data.projectId
+        && id in getAfter(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data.optionIds;
+    }
+    match /meeting_poll_responses/{id} {
+      allow read: if member(resource.data.projectId);
+      allow create,update: if member(request.resource.data.projectId)
+        && request.resource.data.keys().hasAll(['projectId','pollId','userId','availableOptionIds','respondedAt'])
+        && request.resource.data.keys().hasOnly(['projectId','pollId','userId','availableOptionIds','respondedAt'])
+        && request.resource.data.userId == request.auth.uid && id == request.resource.data.pollId + ':' + request.auth.uid
+        && request.resource.data.respondedAt == request.time
+        && request.resource.data.availableOptionIds is list
+        && request.resource.data.availableOptionIds.toSet().size() == request.resource.data.availableOptionIds.size()
+        && get(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data.projectId == request.resource.data.projectId
+        && get(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data.status == 'OPEN'
+        && (get(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data.get('attendeeIds',[]).size() == 0 || request.auth.uid in get(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data.attendeeIds)
+        && (!('closesAt' in get(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data)
+          || get(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data.closesAt > request.time)
+        && request.resource.data.availableOptionIds.toSet().hasOnly(get(/databases/$(database)/documents/meeting_polls/$(request.resource.data.pollId)).data.optionIds);
+    }
+    match /notification_reads/{id} {
+      allow read: if signed() && resource.data.userId == request.auth.uid;
+      allow create,update: if signed()
+        && request.resource.data.keys().hasAll(['userId','referenceKey','readAt'])
+        && request.resource.data.keys().hasOnly(['userId','referenceKey','readAt'])
+        && request.resource.data.userId == request.auth.uid && text(request.resource.data.referenceKey,240)
+        && id == request.auth.uid + ':' + request.resource.data.referenceKey && request.resource.data.readAt == request.time;
+    }
+    match /materials/{id} {
+      allow read: if member(resource.data.projectId);
+      function validShared(t) {
+        return text(t.title,120) && t.description is string && t.description.size() <= 2000 && t.deletionPending is bool
+          && (t.sourceType == 'LINK' ? text(t.linkUrl,2000) && t.linkUrl.matches('https?://[A-Za-z0-9.-]+(:[0-9]+)?([/?#][^\\s]*)?')
+            : t.sourceType == 'FILE' && text(t.fileName,255) && t.mimeType is string && t.sizeBytes > 0 && t.sizeBytes <= 20*1024*1024
+              && t.storagePath == 'projects/' + t.projectId + '/shared/' + t.uploadedBy + '/' + id);
+      }
+      function manageShared() { return member(resource.data.projectId) && resource.data.materialType == 'SHARED'
+        && (leader(resource.data.projectId) || resource.data.uploadedBy == request.auth.uid); }
+      allow create: if member(request.resource.data.projectId) && request.resource.data.materialType == 'SHARED'
+        && request.resource.data.keys().hasAll(['projectId','title','description','sourceType','materialType','uploadedBy','createdAt','updatedAt','deletionPending'])
+        && (request.resource.data.sourceType == 'LINK'
+          ? request.resource.data.keys().hasOnly(['projectId','title','description','sourceType','materialType','uploadedBy','createdAt','updatedAt','deletionPending','linkUrl'])
+          : request.resource.data.keys().hasOnly(['projectId','title','description','sourceType','materialType','uploadedBy','createdAt','updatedAt','deletionPending','fileName','storagePath','mimeType','sizeBytes']))
+        && validShared(request.resource.data) && request.resource.data.deletionPending == false
+        && request.resource.data.uploadedBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if manageShared() && request.resource.data.updatedAt == request.time
+        && ((resource.data.deletionPending == false && validShared(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','description','linkUrl','updatedAt']))
+          || (request.resource.data.deletionPending == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deletionPending','updatedAt'])));
+      allow delete: if manageShared() && resource.data.deletionPending == true;
+      allow create: if member(request.resource.data.projectId) && request.resource.data.keys().hasAll(['projectId','title','sourceType','materialType','uploadedBy','fileName','storagePath','mimeType','sizeBytes','relatedTaskId','createdAt','updatedAt']) && request.resource.data.keys().hasOnly(['projectId','title','sourceType','materialType','uploadedBy','fileName','storagePath','mimeType','sizeBytes','relatedTaskId','createdAt','updatedAt']) && request.resource.data.sourceType == 'FILE' && request.resource.data.materialType == 'TASK_RESULT' && request.resource.data.uploadedBy == request.auth.uid && text(request.resource.data.fileName,255) && text(request.resource.data.title,150) && request.resource.data.mimeType is string && request.resource.data.sizeBytes > 0 && request.resource.data.sizeBytes <= 20*1024*1024 && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time && request.resource.data.storagePath == 'projects/' + request.resource.data.projectId + '/tasks/' + request.resource.data.relatedTaskId + '/' + id && getAfter(/databases/$(database)/documents/tasks/$(request.resource.data.relatedTaskId)).data.completionMaterialId == id && getAfter(/databases/$(database)/documents/tasks/$(request.resource.data.relatedTaskId)).data.status == 'IN_REVIEW' && getAfter(/databases/$(database)/documents/tasks/$(request.resource.data.relatedTaskId)).data.completedBy == request.auth.uid && getAfter(/databases/$(database)/documents/tasks/$(request.resource.data.relatedTaskId)).data.projectId == request.resource.data.projectId;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

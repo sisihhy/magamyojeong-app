@@ -1,0 +1,58 @@
+<?xml version="1.0" ?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:padding="14dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_white"
+    android:clickable="true"
+    android:focusable="true">
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="43dp"
+        android:layout_height="43dp"
+        android:layout_marginEnd="12dp"
+        android:gravity="center"
+        android:background="@drawable/bg_soft">
+        <TextView
+            android:id="@+id/day_count"
+            style="@style/Magam.Body"
+            android:text=""
+            android:gravity="center"
+            android:textColor="#B86612"
+            android:textStyle="bold"/>
+        <TextView
+            android:id="@+id/day_label"
+            style="@style/Magam.Muted"
+            android:text=""
+            android:gravity="center"
+            android:textColor="#B86612"/>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_width="0dp"
+        android:layout_weight="1">
+        <TextView
+            android:id="@+id/task_title"
+            style="@style/Magam.Body"
+            android:text=""
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end"/>
+        <Space android:layout_width="1dp" android:layout_height="2dp"/>
+        <TextView android:id="@+id/task_meta" style="@style/Magam.Muted" android:text=""/>
+    </LinearLayout>
+    <TextView
+        android:id="@+id/chevron"
+        style="@style/Magam.Body"
+        android:text="@string/classroom_item_upcoming_task_text_51"
+        android:layout_width="20dp"
+        android:textSize="24sp"/>
+</LinearLayout>

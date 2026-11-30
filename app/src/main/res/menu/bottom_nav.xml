@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@id/homeFragment" android:title="홈" android:icon="@drawable/figma_home" app:contentDescription="홈 탭"/>
+    <item android:id="@id/workFragment" android:title="업무" android:icon="@drawable/figma_work" app:contentDescription="업무 탭"/>
+    <item android:id="@id/materialsFragment" android:title="@string/material_library" android:icon="@drawable/figma_folder" app:contentDescription="자료실 탭"/>
+    <item
+        android:id="@id/calendarFragment"
+        android:title="일정"
+        android:icon="@drawable/figma_calendar"
+        app:contentDescription="캘린더 탭"/>
+    <item android:id="@id/teamFragment" android:title="팀" android:icon="@drawable/figma_team" app:contentDescription="팀 탭"/>
+</menu>

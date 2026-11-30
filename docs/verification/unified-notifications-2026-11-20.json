@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-20",
+  "environment": "isolated local Firebase + Medium Phone API36.1",
+  "tests": 2,
+  "failures": 0,
+  "cases": [
+    "com.jsh.magamyojeong.CollaborationFlowTest.jointAssignmentReviewChangesPrivateNoticeAndTeamProgress",
+    "com.jsh.magamyojeong.RemainingFeaturesFlowTest.materialsEventsPollAndNotificationScreensPersistAcrossRotation"
+  ],
+  "verified": [
+    "team outline visual",
+    "calendar white section and divider visual",
+    "common registration and home poll routes",
+    "leader-only notice registration menu",
+    "notice/task/meeting inbox filters",
+    "notice read and edit access",
+    "task detail and back to inbox",
+    "rotation preserves inbox filter",
+    "mark all read persists"
+  ],
+  "priorAttempts": "Earlier emulator process exit/low storage install failure, fixture return-type compile error and targeted-notice label expectation failure were not counted as passes. Final full two-scenario run passed.",
+  "unitTests": {
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Warning": 177
+  },
+  "onlineApk": "magam-fairy-unified-notifications-debug.apk",
+  "sha256": "9e44ff0fcd61d2220f5d63c2e765cbd65416f15097d0848a58b15059447a2bab"
+}

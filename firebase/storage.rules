@@ -1,0 +1,22 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function member(projectId) { return request.auth != null && firestore.exists(/databases/(default)/documents/project_members/$(projectId + ':' + request.auth.uid)); }
+    function assigned(taskId) { return request.auth.uid in firestore.get(/databases/(default)/documents/tasks/$(taskId)).data.get('assigneeIds', [firestore.get(/databases/(default)/documents/tasks/$(taskId)).data.assigneeId]); }
+    match /projects/{projectId}/shared/{ownerId}/{materialId} {
+      function metadata() { return firestore.get(/databases/(default)/documents/materials/$(materialId)).data; }
+      allow read: if member(projectId) && metadata().projectId == projectId && metadata().uploadedBy == ownerId;
+      allow create: if member(projectId) && request.auth.uid == ownerId
+        && !firestore.exists(/databases/(default)/documents/materials/$(materialId))
+        && request.resource.size > 0 && request.resource.size <= 20*1024*1024 && request.resource.contentType != null;
+      allow delete: if member(projectId)
+        && (request.auth.uid == ownerId || firestore.get(/databases/(default)/documents/project_members/$(projectId + ':' + request.auth.uid)).data.role == 'LEADER')
+        && (!firestore.exists(/databases/(default)/documents/materials/$(materialId)) || metadata().deletionPending == true);
+    }
+    match /projects/{projectId}/tasks/{taskId}/{fileId} {
+      allow read: if member(projectId) && firestore.get(/databases/(default)/documents/tasks/$(taskId)).data.projectId == projectId;
+      allow create: if member(projectId) && assigned(taskId) && firestore.get(/databases/(default)/documents/tasks/$(taskId)).data.projectId == projectId && firestore.get(/databases/(default)/documents/tasks/$(taskId)).data.status == 'IN_PROGRESS' && request.resource.size > 0 && request.resource.size <= 20*1024*1024 && request.resource.contentType != null;
+      allow delete: if member(projectId) && assigned(taskId) && firestore.get(/databases/(default)/documents/tasks/$(taskId)).data.status == 'IN_PROGRESS' && !firestore.exists(/databases/(default)/documents/materials/$(fileId));
+    }
+  }
+}

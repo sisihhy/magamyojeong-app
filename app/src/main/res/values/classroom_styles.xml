@@ -1,0 +1,129 @@
+<?xml version="1.0" ?>
+<resources>
+
+
+    <style name="Magam.Body" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+    </style>
+
+
+    <style name="Magam.Muted" parent="Magam.Body">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+
+    <style name="Magam.Title" parent="Magam.Body">
+        <item name="android:textSize">25sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:layout_marginTop">20dp</item>
+        <item name="android:layout_marginBottom">14dp</item>
+    </style>
+
+
+    <style name="Magam.Section" parent="Magam.Body">
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:layout_marginBottom">11dp</item>
+    </style>
+
+
+    <style name="Magam.Button" parent="Widget.Material3.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:layout_marginTop">13dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">13dp</item>
+        <item name="backgroundTint">@color/black</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+
+    <style name="Magam.SecondaryButton" parent="Magam.Button">
+        <item name="backgroundTint">@color/neutral_surface</item>
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+
+    <style name="Magam.Input" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">46dp</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginBottom">15dp</item>
+        <item name="android:inputType">textCapSentences</item>
+    </style>
+
+
+    <style name="Magam.Card" parent="Widget.MaterialComponents.CardView">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">9dp</item>
+        <item name="cardCornerRadius">17dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="cardBackgroundColor">#F7F8FA</item>
+    </style>
+
+
+    <style name="Magam.Pill" parent="Magam.Muted">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:paddingHorizontal">9dp</item>
+        <item name="android:paddingVertical">5dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:background">@drawable/bg_soft</item>
+    </style>
+
+
+    <style name="Magam.NavText" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">10sp</item>
+    </style>
+
+
+    <style name="Magam.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/neutral_surface</item>
+    </style>
+
+
+    <style name="Magam.FormSecondaryButton" parent="Magam.SecondaryButton">
+        <item name="backgroundTint">@color/white</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="strokeColor">@color/line</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+    <style name="Magam.PriorityButton" parent="Widget.Material3.Button">
+        <item name="android:textColor">@color/black</item>
+        <item name="backgroundTint">@color/form_priority_background</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="ThemeOverlay.Magam.Neutral" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="colorPrimary">@color/black</item>
+        <item name="colorSecondary">@color/black</item>
+        <item name="android:colorAccent">@color/black</item>
+    </style>
+<style name="Magam.PrimaryButton" parent="Magam.Button"><item name="backgroundTint">@color/primary</item></style></resources>

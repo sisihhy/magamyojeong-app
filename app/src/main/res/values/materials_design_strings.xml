@@ -1,0 +1,7 @@
+<resources>
+    <string name="material_scope_all">전체 자료</string>
+    <string name="material_scope_mine">내 자료</string>
+    <string name="material_search">자료 검색</string>
+    <string name="material_register">자료 등록</string>
+    <string name="material_library">자료실</string>
+</resources>

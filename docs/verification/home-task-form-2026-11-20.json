@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-20",
+  "environment": "isolated Firebase + Medium Phone API36.1",
+  "tests": 4,
+  "failures": 0,
+  "cases": [
+    "com.jsh.magamyojeong.CollaborationFlowTest.jointAssignmentReviewChangesPrivateNoticeAndTeamProgress",
+    "com.jsh.magamyojeong.ClassroomStructureTest.fragmentsRestoreFilterScrollAndFormAcrossNavigationAndRotation",
+    "com.jsh.magamyojeong.RemainingFeaturesFlowTest.materialsEventsPollAndNotificationScreensPersistAcrossRotation",
+    "com.jsh.magamyojeong.DesignRevisionTest.projectHeaderCompactNavigationFullPagesAndTimeChips"
+  ],
+  "verified": [
+    "assignee search and multi-select bottom sheet",
+    "priority and advanced state across rotation",
+    "task create/edit and review",
+    "today/2-day/3-day home labels without duplicate views",
+    "poll access from unified inbox",
+    "existing materials/calendar/inbox flow"
+  ],
+  "visualFollowup": "Form back arrow tint and date/assignee labels refined after scenario captures; final online build includes them.",
+  "unitTests": {
+    "tests": 30,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Warning": 197
+  },
+  "apk": "magam-fairy-home-task-form-debug.apk",
+  "sha256": "e12d7a144aeaf95c7852ac82268713215b0c3b22f93e87b21df6c59d8782c8e8"
+}

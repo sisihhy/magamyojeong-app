@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/form_scroll" android:layout_width="match_parent" android:layout_height="wrap_content" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView android:id="@+id/form_title" style="@style/Magam.Body" android:text="" android:textSize="20sp" android:textStyle="bold" />
+        <Space android:layout_width="1dp" android:layout_height="8dp" />
+        <TextView android:id="@+id/instructions" style="@style/Magam.Muted" android:text="" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/name_group" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/name_label" style="@style/Magam.Muted" android:text="@string/classroom_dialog_item_form_text_59" />
+            <EditText android:id="@+id/name" style="@style/Magam.Input" android:hint="@string/classroom_dialog_item_form_hint_60" android:maxLength="80" android:singleLine="true" android:minLines="1" android:inputType="textCapSentences" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/title_group" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/title_label" style="@style/Magam.Muted" android:text="@string/classroom_dialog_item_form_text_61" />
+            <EditText android:id="@+id/title" style="@style/Magam.Input" android:hint="@string/classroom_dialog_item_form_hint_62" android:maxLength="120" android:singleLine="true" android:minLines="1" android:inputType="textCapSentences" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/description_group" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/description_label" style="@style/Magam.Muted" android:text="@string/classroom_dialog_item_form_text_63" />
+            <EditText android:id="@+id/description" style="@style/Magam.Input" android:hint="@string/classroom_dialog_item_form_hint_64" android:maxLength="2000" android:singleLine="false" android:minLines="3" android:inputType="textMultiLine" android:minHeight="200dp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/task_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/Magam.Muted" android:text="우선순위" />
+            <com.jsh.magamyojeong.ui.NeutralSegmentedControl android:id="@+id/priority" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="8dp" android:layout_marginBottom="14dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/assignee_group" android:layout_marginTop="14dp">
+            <TextView android:id="@+id/assignee_label" style="@style/Magam.Muted" android:text="@string/classroom_dialog_item_form_text_71" />
+            <Spinner android:id="@+id/assignee" android:layout_width="match_parent" android:layout_height="48dp" />
+            <TextView android:id="@+id/self_assignee" style="@style/Magam.Body" android:text="" />
+            <TextView android:id="@+id/self_hint" style="@style/Magam.Muted" android:text="@string/classroom_dialog_item_form_text_72" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/select_assignees" style="@style/Magam.FormSecondaryButton" android:text="담당자 선택" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/date_group" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/date_label" android:text="마감일 *" style="@style/Magam.Muted" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/date" style="@style/Magam.FormSecondaryButton" android:text="@string/classroom_dialog_item_form_text_69" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/clear_date" style="@style/Magam.FormSecondaryButton" android:text="@string/classroom_dialog_item_form_text_70" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/criteria_group" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:text="완료 기준" style="@style/Magam.Muted" />
+            <EditText android:id="@+id/completion_criteria" style="@style/Magam.Input" android:hint="완료 기준 (결과물·필수 항목 등)" android:maxLength="2000" android:inputType="textMultiLine" android:minLines="2" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/task_attachment_group" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="8dp">
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/require_attachment" android:layout_width="match_parent" android:layout_height="56dp" android:text="완료 시 결과 파일 제출 필수" android:textSize="13sp" android:textColor="@color/black" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/advanced_toggle" android:layout_width="match_parent" android:layout_height="48dp" android:text="고급 설정 · 대표 담당자·검토자  ⌄" style="@style/Magam.FormSecondaryButton" />
+        <LinearLayout android:id="@+id/advanced_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <TextView style="@style/Magam.Muted" android:text="대표 담당자" />
+            <Spinner android:id="@+id/representative" android:layout_width="match_parent" android:layout_height="48dp" />
+            <TextView style="@style/Magam.Muted" android:text="검토자 (기본: 팀장) · 담당자는 자신의 업무를 승인할 수 없어요" />
+            <Spinner android:id="@+id/reviewer" android:layout_width="match_parent" android:layout_height="48dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/code_group" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/code_label" style="@style/Magam.Muted" android:text="@string/classroom_dialog_item_form_text_65" />
+            <EditText android:id="@+id/code" style="@style/Magam.Input" android:hint="@string/classroom_dialog_item_form_hint_66" android:maxLength="8" android:singleLine="true" android:minLines="1" android:inputType="textCapSentences" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/completion_note_group" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/completion_note_label" style="@style/Magam.Muted" android:text="@string/classroom_dialog_item_form_text_67" />
+            <EditText android:id="@+id/completion_note" style="@style/Magam.Input" android:hint="@string/classroom_dialog_item_form_hint_68" android:maxLength="500" android:singleLine="false" android:minLines="3" android:inputType="textMultiLine" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/file_group">
+            <TextView android:id="@+id/file_condition" style="@style/Magam.Muted" android:text="" android:textColor="@color/muted" />
+            <TextView android:id="@+id/file_name" style="@style/Magam.Muted" android:text="" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/choose_file" style="@style/Magam.FormSecondaryButton" android:text="@string/classroom_dialog_item_form_text_74" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/clear_file" style="@style/Magam.FormSecondaryButton" android:text="@string/classroom_dialog_item_form_text_75" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/audience_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <CheckBox android:id="@+id/selected_audience" android:layout_width="match_parent" android:layout_height="48dp" android:text="선택한 팀원에게만 공개 (작성자 포함)" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/select_recipients" style="@style/Magam.FormSecondaryButton" android:text="대상 선택" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/material_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/Magam.Muted" android:text="자료 종류" />
+            <Spinner android:spinnerMode="dialog" android:prompt="@string/material_source_prompt" android:id="@+id/material_source" android:layout_width="match_parent" android:layout_height="48dp" />
+            <EditText android:id="@+id/link_url" style="@style/Magam.Input" android:hint="https:// 링크 주소" android:inputType="textUri" android:singleLine="true" android:maxLength="2000" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/event_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <com.google.android.material.button.MaterialButton android:id="@+id/event_start" style="@style/Magam.FormSecondaryButton" android:text="시작 시간 선택" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/event_end" style="@style/Magam.FormSecondaryButton" android:text="종료 시간 선택" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/poll_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView style="@style/Magam.Muted" android:text="회의 후보 시간을 2~5개 등록하세요." />
+            <LinearLayout android:id="@+id/option_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/add_option" style="@style/Magam.FormSecondaryButton" android:text="후보 추가" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/remove_option" style="@style/Magam.FormSecondaryButton" android:text="마지막 후보 삭제" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/poll_closes" style="@style/Magam.FormSecondaryButton" android:text="응답 마감 설정 (선택)" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/clear_closes" style="@style/Magam.FormSecondaryButton" android:text="응답 마감 해제" />
+        </LinearLayout>
+        <TextView android:id="@+id/form_error" style="@style/Magam.Muted" android:text="" android:textColor="@color/danger" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical">
+            <com.google.android.material.button.MaterialButton android:id="@+id/cancel" style="@style/Magam.FormSecondaryButton" android:text="@string/classroom_dialog_item_form_text_76" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="8dp" android:layout_marginTop="0dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/save" style="@style/Magam.PrimaryButton" android:text="@string/classroom_dialog_item_form_text_77" android:layout_width="0dp" android:layout_weight="1" android:layout_marginTop="0dp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

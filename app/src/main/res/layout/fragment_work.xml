@@ -1,0 +1,188 @@
+<?xml version="1.0" ?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screen_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:clipToPadding="false">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="80dp">
+        <TextView android:visibility="gone" android:id="@+id/heading" style="@style/Magam.Title" android:text="@string/classroom_fragment_work_text_13"/>
+        <TextView android:visibility="gone" android:id="@+id/summary" style="@style/Magam.Muted" android:text=""/>
+        <com.google.android.material.button.MaterialButton
+            android:visibility="gone" android:id="@+id/create_task"
+            style="@style/Magam.Button"
+            android:text="@string/classroom_fragment_work_text_14"/>
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:layout_marginBottom="14dp">
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/scope_group"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:singleLine="true">
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/scope_all"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/classroom_fragment_work_text_15"
+                    app:ensureMinTouchTargetSize="false"
+                    app:checkedIconVisible="false"
+                    app:chipSurfaceColor="@android:color/transparent" app:chipBackgroundColor="@android:color/transparent"
+                    app:chipStrokeWidth="0dp"
+                    app:chipStrokeColor="#DBDCDF"
+                    app:chipMinHeight="28dp" app:chipStartPadding="0dp" app:textStartPadding="0dp" app:textEndPadding="0dp" app:chipEndPadding="0dp"
+                    app:chipCornerRadius="100dp"
+                    android:minHeight="0dp"
+                    android:includeFontPadding="false"
+                    android:textSize="18sp" android:fontFamily="@font/asta" android:textStyle="bold"
+                    android:textColor="@color/scope_text"/>
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/scope_mine"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/classroom_fragment_work_text_16"
+                    app:ensureMinTouchTargetSize="false"
+                    app:checkedIconVisible="false"
+                    app:chipSurfaceColor="@android:color/transparent" app:chipBackgroundColor="@android:color/transparent"
+                    app:chipStrokeWidth="0dp"
+                    app:chipStrokeColor="#DBDCDF"
+                    app:chipMinHeight="28dp" app:chipStartPadding="0dp" app:textStartPadding="0dp" app:textEndPadding="0dp" app:chipEndPadding="0dp"
+                    app:chipCornerRadius="100dp"
+                    android:minHeight="0dp"
+                    android:includeFontPadding="false"
+                    android:textSize="18sp" android:fontFamily="@font/asta" android:textStyle="bold"
+                    android:textColor="@color/scope_text"/>
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:layout_marginBottom="14dp">
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/status_group"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:singleLine="true">
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_all"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/classroom_fragment_work_text_17"
+                    app:ensureMinTouchTargetSize="false"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/chip_background"
+                    app:chipStrokeWidth="1dp"
+                    app:chipStrokeColor="#DBDCDF"
+                    app:chipMinHeight="32dp"
+                    app:chipCornerRadius="100dp"
+                    android:minHeight="0dp"
+                    android:includeFontPadding="false"
+                    android:textSize="14sp" android:fontFamily="@font/asta"
+                    android:textColor="@color/chip_text"/>
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_before"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/classroom_fragment_work_text_18"
+                    app:ensureMinTouchTargetSize="false"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/chip_background"
+                    app:chipStrokeWidth="1dp"
+                    app:chipStrokeColor="#DBDCDF"
+                    app:chipMinHeight="32dp"
+                    app:chipCornerRadius="100dp"
+                    android:minHeight="0dp"
+                    android:includeFontPadding="false"
+                    android:textSize="14sp" android:fontFamily="@font/asta"
+                    android:textColor="@color/chip_text"/>
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_doing"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/classroom_fragment_work_text_19"
+                    app:ensureMinTouchTargetSize="false"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/chip_background"
+                    app:chipStrokeWidth="1dp"
+                    app:chipStrokeColor="#DBDCDF"
+                    app:chipMinHeight="32dp"
+                    app:chipCornerRadius="100dp"
+                    android:minHeight="0dp"
+                    android:includeFontPadding="false"
+                    android:textSize="14sp" android:fontFamily="@font/asta"
+                    android:textColor="@color/chip_text"/>
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_review"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="검토 요청"
+                    app:ensureMinTouchTargetSize="false"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/chip_background"
+                    app:chipStrokeWidth="1dp"
+                    app:chipStrokeColor="#DBDCDF"
+                    app:chipMinHeight="32dp"
+                    app:chipCornerRadius="100dp"
+                    android:minHeight="0dp"
+                    android:includeFontPadding="false"
+                    android:textSize="14sp" android:fontFamily="@font/asta"
+                    android:textColor="@color/chip_text"/>
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/status_done"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/classroom_fragment_work_text_20"
+                    app:ensureMinTouchTargetSize="false"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/chip_background"
+                    app:chipStrokeWidth="1dp"
+                    app:chipStrokeColor="#DBDCDF"
+                    app:chipMinHeight="32dp"
+                    app:chipCornerRadius="100dp"
+                    android:minHeight="0dp"
+                    android:includeFontPadding="false"
+                    android:textSize="14sp" android:fontFamily="@font/asta"
+                    android:textColor="@color/chip_text"/>
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginBottom="16dp" android:gravity="center_vertical" android:background="@drawable/bg_design_search">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="16dp" android:src="@drawable/figma_search" android:importantForAccessibility="no"/>
+            <EditText android:id="@+id/search" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:background="@null" android:paddingHorizontal="10dp" android:singleLine="true" android:textSize="14sp" android:fontFamily="@font/asta" android:hint="업무 검색" android:textColor="@color/black" android:textColorHint="@color/muted" android:inputType="text"/>
+            <ImageButton android:id="@+id/filter_toggle" android:layout_width="44dp" android:layout_height="44dp" android:src="@android:drawable/ic_menu_sort_by_size" android:padding="12dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="우선순위 필터와 정렬"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/advanced_filters" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <Spinner android:id="@+id/priority_filter" android:layout_width="match_parent" android:layout_height="48dp"/>
+            <CheckBox android:id="@+id/priority_first" android:layout_width="match_parent" android:layout_height="48dp" android:text="우선순위 높은 순으로 정렬"/>
+        </LinearLayout>
+        <include android:id="@+id/empty_tasks" layout="@layout/view_empty"/>
+        <com.jsh.magamyojeong.ui.ExpandedTaskList
+            android:id="@+id/task_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never"/>
+    </LinearLayout>
+</ScrollView>

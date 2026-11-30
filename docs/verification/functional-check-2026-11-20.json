@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-20",
+  "environment": "isolated Firebase demo-magamyojung + Medium Phone API 36.1 host GPU",
+  "uiLatestResults": {
+    "com.jsh.magamyojeong.AccountFlowTest.anonymousUpgradeKeepsUidAndProfileEmailIsProtected": {
+      "result": "passed",
+      "phase": "전체 실행"
+    },
+    "com.jsh.magamyojeong.AccountFlowTest.signupRequiresExplicitLoginEvenAfterRecreationAndRelaunch": {
+      "result": "passed",
+      "phase": "전체 실행"
+    },
+    "com.jsh.magamyojeong.AccountFlowTest.twoAccountsKeepOwnProjectsAndRolesAcrossLogoutAndRelaunch": {
+      "result": "passed",
+      "phase": "수정 후 재실행"
+    },
+    "com.jsh.magamyojeong.CollaborationFlowTest.jointAssignmentReviewChangesPrivateNoticeAndTeamProgress": {
+      "result": "passed",
+      "phase": "전체 실행"
+    },
+    "com.jsh.magamyojeong.ClassroomStructureTest.fragmentsRestoreFilterScrollAndFormAcrossNavigationAndRotation": {
+      "result": "passed",
+      "phase": "전체 실행"
+    },
+    "com.jsh.magamyojeong.RemainingFeaturesFlowTest.materialsEventsPollAndNotificationScreensPersistAcrossRotation": {
+      "result": "passed",
+      "phase": "전체 실행"
+    },
+    "com.jsh.magamyojeong.DesignRevisionTest.projectHeaderCompactNavigationFullPagesAndTimeChips": {
+      "result": "passed",
+      "phase": "전체 실행"
+    },
+    "com.jsh.magamyojeong.OnlineFirebaseSmokeTest.twoLocalAccountsShareProjectTaskAndOriginalFile": {
+      "result": "passed",
+      "phase": "전체 실행"
+    }
+  },
+  "serverRequests": 138,
+  "serverResult": "passed",
+  "note": "전체 실행 7/8 통과 후 최신 UI에 맞춘 계정 검사 1건 재실행 통과. 한 번의 전체 실행에서 8/8 통과한 결과는 아님. 운영 서버와 실물 기기 전체 기능은 이번에 재검증하지 않음.",
+  "unitTests": 29,
+  "unitFailures": 0,
+  "lint": {
+    "Warning": 165
+  },
+  "onlineApk": "app/build/outputs/apk/debug/app-debug.apk",
+  "sha256": "ae56f8681b3cca75258e56e5e759fee2cba98ffec6bd912b9bdde9bc793ff70f"
+}

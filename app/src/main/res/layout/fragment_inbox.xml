@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/white" android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="24dp">
+        <com.google.android.material.tabs.TabLayout android:id="@+id/inbox_tabs" android:layout_width="match_parent" android:layout_height="48dp"
+            android:background="@color/white" app:tabMode="scrollable" app:tabGravity="start" app:tabIndicatorColor="@color/black"
+            app:tabSelectedTextColor="@color/black" app:tabTextColor="@color/muted" app:tabIndicatorHeight="2dp">
+            <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="전체"/>
+            <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="공지사항"/>
+            <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="업무 알림"/>
+            <com.google.android.material.tabs.TabItem android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="회의 알림"/>
+        </com.google.android.material.tabs.TabLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line"/>
+        <TextView android:id="@+id/mark_all_read" android:layout_width="match_parent" android:layout_height="48dp" android:gravity="end|center_vertical"
+            android:paddingHorizontal="20dp" android:text="모두 읽음" android:textColor="@color/black" android:textSize="13sp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground"/>
+        <include android:id="@+id/empty_inbox" layout="@layout/view_empty"/>
+        <com.jsh.magamyojeong.ui.ExpandedTaskList android:id="@+id/inbox_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false"/>
+    </LinearLayout>
+</ScrollView>

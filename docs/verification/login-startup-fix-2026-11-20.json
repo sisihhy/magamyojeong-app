@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-20",
+  "policy": "fresh app session requires explicit login; configuration recreation retains current login",
+  "environment": "isolated demo-magamyojung + Medium Phone API 36.1",
+  "tests": "9",
+  "failures": "0",
+  "errors": "0",
+  "cases": [
+    "com.jsh.magamyojeong.AccountFlowTest.anonymousUpgradeKeepsUidAndProfileEmailIsProtected",
+    "com.jsh.magamyojeong.AccountFlowTest.signupRequiresExplicitLoginEvenAfterRecreationAndRelaunch",
+    "com.jsh.magamyojeong.AccountFlowTest.twoAccountsKeepOwnProjectsAndRolesAcrossLogoutAndRelaunch",
+    "com.jsh.magamyojeong.AccountFlowTest.savedFirebaseLoginCannotBypassFreshLaunchButRotationKeepsExplicitLogin",
+    "com.jsh.magamyojeong.CollaborationFlowTest.jointAssignmentReviewChangesPrivateNoticeAndTeamProgress",
+    "com.jsh.magamyojeong.ClassroomStructureTest.fragmentsRestoreFilterScrollAndFormAcrossNavigationAndRotation",
+    "com.jsh.magamyojeong.RemainingFeaturesFlowTest.materialsEventsPollAndNotificationScreensPersistAcrossRotation",
+    "com.jsh.magamyojeong.DesignRevisionTest.projectHeaderCompactNavigationFullPagesAndTimeChips",
+    "com.jsh.magamyojeong.OnlineFirebaseSmokeTest.twoLocalAccountsShareProjectTaskAndOriginalFile"
+  ],
+  "unitTests": 29,
+  "build": "assembleDebug/testDebugUnitTest/lintDebug passed",
+  "extraCheck": "Gradle uninstalled the test app. Additional manual force-stop check could not run: reinstall failed due to insufficient emulator storage. No pass claimed for that check.",
+  "onlineApk": "magam-fairy-login-required-debug.apk",
+  "sha256": "caf985c5ebec05f83688e30bba88b3cb4943c361d311634ee54f7b0a373a34b3"
+}

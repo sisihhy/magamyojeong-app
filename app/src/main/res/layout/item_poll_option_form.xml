@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="8dp">
+    <TextView android:id="@+id/option_title" style="@style/Magam.Body"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/option_start" style="@style/Magam.SecondaryButton" android:text="시작 시간"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/option_end" style="@style/Magam.SecondaryButton" android:text="종료 시간"/>
+</LinearLayout>

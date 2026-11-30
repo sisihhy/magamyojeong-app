@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/screen_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:scrollbars="none" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="15dp" android:paddingBottom="176dp">
+        <Space android:layout_width="1dp" android:layout_height="10dp" />
+        <com.google.android.material.card.MaterialCardView style="@style/Magam.Card" app:cardBackgroundColor="#F8F8FA">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="15dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical">
+                    <TextView android:id="@+id/notice_title" style="@style/Magam.Muted" android:text="@string/classroom_fragment_home_text_24" android:layout_width="0dp" android:layout_weight="1" android:textColor="@color/black" android:textStyle="bold" />
+                    <TextView android:id="@+id/notice_state" style="@style/Magam.Muted" android:text="@string/classroom_fragment_home_text_25" android:layout_width="wrap_content" />
+                </LinearLayout>
+                <Space android:layout_width="1dp" android:layout_height="7dp" />
+                <TextView android:id="@+id/notice_body" style="@style/Magam.Body" android:text="@string/classroom_fragment_home_text_26" android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:gravity="center_vertical">
+            <LinearLayout android:layout_height="wrap_content" android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:padding="16dp" android:background="@drawable/bg_panel" android:layout_marginEnd="10dp" android:id="@+id/project_count_card">
+                <TextView android:id="@+id/project_count_label" style="@style/Magam.Muted" android:text="@string/classroom_fragment_home_text_28" />
+                <Space android:layout_width="1dp" android:layout_height="6dp" />
+                <TextView android:id="@+id/project_count" style="@style/Magam.Body" android:text="" android:textSize="27sp" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:layout_height="wrap_content" android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:padding="16dp" android:background="@drawable/bg_panel" android:layout_marginEnd="0dp" android:id="@+id/my_count_card">
+                <TextView android:id="@+id/my_count_label" style="@style/Magam.Muted" android:text="@string/classroom_fragment_home_text_29" />
+                <Space android:layout_width="1dp" android:layout_height="6dp" />
+                <TextView android:id="@+id/my_count" style="@style/Magam.Body" android:text="" android:textSize="27sp" android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/soon_title" android:text="곧 마감돼요 · 3일 이내" style="@style/Magam.Section" />
+        <TextView android:id="@+id/soon_empty" android:text="3일 이내 마감인 업무가 없어요." style="@style/Magam.Muted" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/soon_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" />
+        <TextView android:id="@+id/remaining_title" style="@style/Magam.Section" android:text="@string/classroom_fragment_home_text_34" />
+        <TextView android:id="@+id/remaining_hint" style="@style/Magam.Muted" android:text="가까운 마감일부터 확인해 보세요." />
+        <Space android:layout_width="1dp" android:layout_height="8dp" />
+        <include android:id="@+id/remaining_empty" layout="@layout/view_empty" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/remaining_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" android:overScrollMode="never" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/create_task" style="@style/Magam.Button" android:text="@string/classroom_fragment_home_text_36" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,68 @@
+<?xml version="1.0" ?>
+<navigation
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@id/accountFragment">
+    <fragment android:id="@+id/accountFragment" android:name="com.jsh.magamyojeong.ui.AccountFragment" android:label="로그인">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment android:id="@+id/overviewFragment" android:name="com.jsh.magamyojeong.ui.OverviewFragment" android:label="내 프로젝트">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment android:id="@+id/homeFragment" android:name="com.jsh.magamyojeong.ui.HomeFragment" android:label="홈">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment android:id="@+id/workFragment" android:name="com.jsh.magamyojeong.ui.WorkFragment" android:label="업무">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment android:id="@+id/materialsFragment" android:name="com.jsh.magamyojeong.ui.MaterialsFragment" android:label="자료">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment android:id="@+id/calendarFragment" android:name="com.jsh.magamyojeong.ui.CalendarFragment" android:label="캘린더">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment android:id="@+id/teamFragment" android:name="com.jsh.magamyojeong.ui.TeamFragment" android:label="팀">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment
+        android:id="@+id/task_detailFragment"
+        android:name="com.jsh.magamyojeong.ui.TaskDetailFragment"
+        android:label="업무 상세">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment
+        android:id="@+id/material_detailFragment"
+        android:name="com.jsh.magamyojeong.ui.MaterialDetailFragment"
+        android:label="자료 상세">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment android:id="@+id/inboxFragment" android:name="com.jsh.magamyojeong.ui.InboxFragment" android:label="알림">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+    <fragment android:id="@+id/meetingFragment" android:name="com.jsh.magamyojeong.ui.MeetingFragment" android:label="회의 일정">
+        <argument android:name="projectId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="itemId" app:argType="string" android:defaultValue=""/>
+        <argument android:name="screenKey" app:argType="string" android:defaultValue=""/>
+    </fragment>
+</navigation>
