@@ -1,0 +1,9 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/Magam.Card" app:cardBackgroundColor="@color/white" app:strokeWidth="1dp" app:strokeColor="@color/line" app:cardCornerRadius="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+        <TextView android:id="@+id/vote_time" style="@style/Magam.Body" android:textStyle="bold"/>
+        <TextView android:id="@+id/vote_best" style="@style/Magam.Muted" android:text="가장 많음" android:layout_marginTop="6dp"/>
+        <com.jsh.magamyojeong.ui.NeutralSegmentedControl android:id="@+id/vote_response" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="12dp"/>
+        <ProgressBar android:id="@+id/vote_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="12dp" android:progressTint="@color/black" android:progressBackgroundTint="@color/line"/>
+        <TextView android:id="@+id/vote_names" style="@style/Magam.Muted" android:layout_marginTop="10dp"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
