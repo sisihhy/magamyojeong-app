@@ -100,18 +100,18 @@ class MainActivity : AppCompatActivity() {
                 .setItems(arrayOf("로그아웃")) { _, _ -> vm.signOut() }
                 .setNegativeButton("닫기", null).show()
         }
-        binding.addButton.setOnClickListener { binding.quickOverlay.show(true) }
-        binding.quickOverlay.setOnClickListener { binding.quickOverlay.show(false) }
+        binding.addButton.setOnClickListener { setQuickMenuOpen(binding.quickOverlay.visibility != View.VISIBLE) }
+        binding.quickOverlay.setOnClickListener { setQuickMenuOpen(false) }
         binding.quickMenu.setOnClickListener { }
-        binding.quickClose.background = rounded(Color.WHITE, 29)
-        binding.quickClose.setOnClickListener { binding.quickOverlay.show(false) }
-        binding.quickTask.setOnClickListener { binding.quickOverlay.show(false); vm.openForm(Form.TASK) }
-        binding.quickMaterial.setOnClickListener { binding.quickOverlay.show(false); vm.openForm(Form.MATERIAL) }
+        binding.quickClose.background = rounded(Color.WHITE, 24)
+        binding.quickClose.setOnClickListener { setQuickMenuOpen(false) }
+        binding.quickTask.setOnClickListener { setQuickMenuOpen(false); vm.openForm(Form.TASK) }
+        binding.quickMaterial.setOnClickListener { setQuickMenuOpen(false); vm.openForm(Form.MATERIAL) }
         binding.quickAnnouncement.setOnClickListener {
-            binding.quickOverlay.show(false)
+            setQuickMenuOpen(false)
             if (vm.isLeader) vm.openForm(Form.ANNOUNCEMENT)
         }
-        binding.quickMeeting.setOnClickListener { binding.quickOverlay.show(false); vm.openMeetingChoice() }
+        binding.quickMeeting.setOnClickListener { setQuickMenuOpen(false); vm.openMeetingChoice() }
         binding.nav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.homeFragment -> vm.switchTab(Tab.HOME)
@@ -126,13 +126,19 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 when {
                     vm.user == null && vm.authMode == AuthMode.SIGN_UP && !vm.busy -> vm.changeAuthMode(AuthMode.LOGIN)
-                    binding.quickOverlay.visibility == View.VISIBLE -> binding.quickOverlay.show(false)
+                    binding.quickOverlay.visibility == View.VISIBLE -> setQuickMenuOpen(false)
                     binding.announcementDetailPage.root.visibility == View.VISIBLE -> binding.announcementDetailPage.root.show(false)
                     vm.page == Page.OVERVIEW && vm.form == null && !vm.busy -> finish()
                     else -> vm.back()
                 }
             }
         })
+    }
+    private fun setQuickMenuOpen(open: Boolean) {
+        val canRegister = vm.user != null && vm.page == Page.PROJECT && vm.form == null
+        val expanded = open && canRegister
+        binding.quickOverlay.show(expanded)
+        binding.addButton.show(canRegister && !expanded)
     }
     private val reminderRefresh = object : Runnable {
         override fun run() { scheduleRender(); binding.root.postDelayed(this,30_000) }
@@ -195,8 +201,9 @@ class MainActivity : AppCompatActivity() {
         binding.loading.show(vm.busy || vm.projectsLoading || (vm.page!=Page.OVERVIEW && vm.page!=Page.INBOX && vm.page!=Page.MEETING && vm.featureLoading))
         val inProject = vm.user != null && vm.page != Page.OVERVIEW && vm.page != Page.INBOX && vm.page != Page.MEETING
         binding.navCard.show(inProject && vm.page != Page.TASK && vm.form == null)
-        binding.addButton.show(inProject && vm.page == Page.PROJECT && vm.form == null)
-        if (!inProject) binding.quickOverlay.show(false)
+        val canRegister = inProject && vm.page == Page.PROJECT && vm.form == null
+        if (!canRegister) setQuickMenuOpen(false)
+        binding.addButton.show(canRegister && binding.quickOverlay.visibility != View.VISIBLE)
         val tabId = when (vm.tab) {
             Tab.HOME -> R.id.homeFragment; Tab.WORK -> R.id.workFragment
             Tab.MATERIALS -> R.id.materialsFragment; Tab.CALENDAR -> R.id.calendarFragment; Tab.TEAM -> R.id.teamFragment
@@ -266,8 +273,9 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showNotice(text: String) {
         val bar = Snackbar.make(binding.root, text, Snackbar.LENGTH_LONG)
-        if (binding.addButton.visibility == View.VISIBLE) bar.setAnchorView(binding.addButton)
-        else if (binding.navCard.visibility == View.VISIBLE) bar.setAnchorView(binding.navCard)
+        if (binding.navCard.visibility == View.VISIBLE) {
+            bar.setAnchorView(binding.navCard)
+        }
         bar.show()
     }
     fun copyInviteCode() {
@@ -480,7 +488,7 @@ class MainActivity : AppCompatActivity() {
         }
         binding.formContent.addView(formLayout,FrameLayout.LayoutParams(-1,-1))
         binding.formPage.show(true)
-        binding.quickOverlay.show(false)
+        setQuickMenuOpen(false)
         syncForm()
     }
     private fun stageFile(uri: Uri) {

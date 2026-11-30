@@ -164,7 +164,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_marginEnd="13dp"
-            android:layout_marginBottom="169dp"
+            android:layout_marginBottom="136dp"
             android:padding="15dp"
             android:orientation="vertical"
             android:background="@drawable/bg_white"
@@ -225,12 +225,12 @@
         </LinearLayout>
         <ImageButton
             android:id="@+id/quick_close"
-            android:layout_width="58dp"
-            android:layout_height="58dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_gravity="bottom|end"
-            android:layout_marginEnd="23dp"
-            android:layout_marginBottom="93dp"
-            android:padding="17dp"
+            android:layout_marginEnd="29dp"
+            android:layout_marginBottom="76dp"
+            android:padding="14dp"
             android:contentDescription="@string/classroom_activity_main_contentDescription_91"
             android:src="@drawable/ic_close"/>
     </FrameLayout>

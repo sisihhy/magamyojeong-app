@@ -21,19 +21,18 @@ class ProjectAdapter(private val vm: AppViewModel) : RecyclerView.Adapter<Projec
         val uid = vm.user?.id.orEmpty()
         val tasks = vm.tasks[p.id].orEmpty()
         val next = WorkPolicy.next(tasks, uid)
-        val featured = position == 0
-        content.setBackgroundResource(if (featured) R.drawable.bg_featured else R.drawable.bg_panel)
-        val ink = if (featured) Color.WHITE else Palette.ink
-        val muted = if (featured) 0xD1FFFFFF.toInt() else Palette.muted
+        content.setBackgroundResource(R.drawable.bg_panel)
+        val ink = Palette.ink
+        val muted = Palette.muted
         projectName.text = p.projectName
         projectName.setTextColor(muted)
-        chevron.setTextColor(if (featured) 0xBFFFFFFF.toInt() else 0xFFA8B0BD.toInt())
+        chevron.setTextColor(0xFFA8B0BD.toInt())
         nextLabel.text = if (next == null) "" else "내 다음 업무"
         nextLabel.setTextColor(muted)
         nextTask.text = next?.title ?: if (p.id in vm.loadedTasks) "내 업무를 모두 마쳤어요" else "업무를 불러오는 중…"
         nextTask.setTextColor(ink)
         due.text = next?.let { dueText(it) }.orEmpty()
-        due.setTextColor(if (featured) Color.WHITE else if (next != null && WorkPolicy.daysLeft(next) <= 0) Palette.red else Palette.amber)
+        due.setTextColor(if (next != null && WorkPolicy.daysLeft(next) <= 0) Palette.red else Palette.amber)
         counts.text = if (p.id !in vm.loadedTasks) "업무 현황을 불러오는 중이에요" else
             "프로젝트 남은 작업 ${tasks.count { it.status != TaskStatus.DONE }} · 내 남은 작업 ${tasks.count { it.isAssigned(uid) && it.status != TaskStatus.DONE }}"
         counts.setTextColor(muted)

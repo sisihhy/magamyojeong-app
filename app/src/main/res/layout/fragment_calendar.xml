@@ -33,12 +33,17 @@
                     style="@style/Magam.Section"
                     android:text=""
                     android:layout_width="0dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:minHeight="36dp"
+                    android:gravity="center_vertical"
+                    android:paddingVertical="2dp"
                     android:minWidth="132dp"
                     android:maxLines="1"
                     android:ellipsize="none"
-                    android:includeFontPadding="false"
-                    android:layout_marginTop="0dp"/>
+                    android:includeFontPadding="true"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginBottom="0dp"/>
                 <TextView
                     android:id="@+id/today"
                     style="@style/Magam.Body"
