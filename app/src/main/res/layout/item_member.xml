@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Magam.Card"
+    app:cardBackgroundColor="@android:color/transparent"
+    app:strokeColor="@color/line"
+    app:strokeWidth="1dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="15dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/member_name"
+                style="@style/Magam.Body"
+                android:text=""
+                android:layout_width="wrap_content"
+                android:textSize="14sp"
+                android:textStyle="bold"/>
+            <TextView
+                android:id="@+id/role"
+                style="@style/Magam.Muted"
+                android:text=""
+                android:layout_width="wrap_content"
+                android:textColor="@color/black"
+                android:textStyle="bold"/>
+        </LinearLayout>
+        <Space android:layout_width="1dp" android:layout_height="4dp"/>
+        <TextView android:id="@+id/remaining" style="@style/Magam.Muted" android:text=""/>
+        <com.jsh.magamyojeong.ui.ExpandedTaskList android:id="@+id/member_tasks" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

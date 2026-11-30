@@ -1,0 +1,102 @@
+<?xml version="1.0" ?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screen_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:clipToPadding="false">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="176dp">
+        <TextView
+            android:id="@+id/back"
+            style="@style/Magam.Muted"
+            android:text="@string/classroom_fragment_material_detail_text_52"
+            android:minHeight="40dp"
+            android:gravity="center_vertical"/>
+        <include android:id="@+id/missing" layout="@layout/view_empty"/>
+        <TextView
+            android:id="@+id/kind"
+            style="@style/Magam.Pill"
+            android:text="@string/classroom_fragment_material_detail_text_53"/>
+        <Space android:layout_width="1dp" android:layout_height="8dp"/>
+        <TextView
+            android:id="@+id/file_name"
+            style="@style/Magam.Body"
+            android:text=""
+            android:textSize="22sp"
+            android:textStyle="bold"/>
+        <Space android:layout_width="1dp" android:layout_height="8dp"/>
+        <TextView android:id="@+id/file_meta" style="@style/Magam.Muted" android:text=""/>
+        <Space android:layout_width="1dp" android:layout_height="18dp"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:orientation="vertical"
+            android:layout_height="150dp"
+            android:gravity="center"
+            android:background="@drawable/bg_panel">
+            <TextView
+                android:id="@+id/file_type"
+                style="@style/Magam.Body"
+                android:text=""
+                android:gravity="center"
+                android:textSize="24sp"
+                android:textColor="@color/black"
+                android:textStyle="bold"/>
+            <Space android:layout_width="1dp" android:layout_height="9dp"/>
+            <TextView
+                android:id="@+id/preview_hint"
+                style="@style/Magam.Muted"
+                android:text="@string/classroom_fragment_material_detail_text_54"
+                android:gravity="center"/>
+        </LinearLayout>
+        <Space android:layout_width="1dp" android:layout_height="18dp"/>
+        <com.google.android.material.card.MaterialCardView style="@style/Magam.Card">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="15dp">
+                <TextView android:id="@+id/description" style="@style/Magam.Body" android:text=""/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:gravity="center_vertical">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/preview"
+                style="@style/Magam.SecondaryButton"
+                android:text="@string/classroom_fragment_material_detail_text_55"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:layout_marginTop="0dp"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/download"
+                style="@style/Magam.SecondaryButton"
+                android:text="@string/classroom_fragment_material_detail_text_56"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/classroom_fragment_material_detail_contentDescription_57"
+                android:layout_marginTop="0dp"/>
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/edit_material" style="@style/Magam.SecondaryButton" android:text="자료 수정"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/delete_material" style="@style/Magam.SecondaryButton" android:text="자료 삭제"/>
+        <TextView
+            android:id="@+id/related_task"
+            style="@style/Magam.Muted"
+            android:text="@string/classroom_fragment_material_detail_text_58"
+            android:minHeight="40dp"
+            android:gravity="center_vertical"/>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="8dp" android:background="@drawable/bg_input" android:padding="8dp">
+    <TextView android:id="@+id/candidate_time" style="@style/Magam.Body" android:layout_width="0dp" android:layout_weight="1" android:minHeight="48dp" android:gravity="center_vertical" android:clickable="true" android:focusable="true"/>
+    <TextView android:id="@+id/candidate_remove" style="@style/Magam.Body" android:layout_width="40dp" android:layout_height="48dp" android:gravity="center" android:text="×" android:textSize="22sp" android:clickable="true" android:focusable="true"/>
+</LinearLayout>
