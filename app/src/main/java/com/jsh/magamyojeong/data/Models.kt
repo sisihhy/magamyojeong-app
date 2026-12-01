@@ -20,6 +20,8 @@ enum class TaskPriority(val label: String) { HIGH("높음"), NORMAL("보통"), L
 
 data class Announcement(val id: String, val projectId: String, val title: String, val body: String, val createdBy: String, val recipientIds: List<String>, val createdAt: Timestamp?, val updatedAt: Timestamp? = createdAt)
 
+data class TaskEvent(val type: String, val createdAt: Timestamp?, val actorId: String)
+
 data class User(val id: String, val name: String)
 
 data class Project(
@@ -30,7 +32,14 @@ data class Project(
     val createdBy: String,
     val deadline: Timestamp?,
     val createdAt: Timestamp? = null,
-)
+    val status: String = "ACTIVE",
+    val completedAt: Timestamp? = null,
+) {
+    val isCompleted get() = status == "COMPLETED"
+    val isDeleted get() = status == "DELETED"
+    fun isOverdue(today: LocalDate = LocalDate.now(KOREA_ZONE)) =
+        !isCompleted && !isDeleted && deadline?.let { WorkPolicy.localDay(it).isBefore(today) } == true
+}
 
 data class Member(val projectId: String, val userId: String, val name: String, val role: String)
 
@@ -56,6 +65,10 @@ data class WorkTask(
     val reviewNote: String = "",
     val updatedAt: Timestamp? = null,
     val progressNote: String = "",
+    val submittedAt: Timestamp? = null,
+    val reviewedAt: Timestamp? = null,
+    val completedAt: Timestamp? = null,
+    val reviewedBy: String = "",
 ) {
     fun isAssigned(uid: String?) = uid != null && uid in assigneeIds
 }

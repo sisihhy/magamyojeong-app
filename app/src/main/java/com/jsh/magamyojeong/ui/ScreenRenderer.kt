@@ -16,11 +16,26 @@ class ScreenRenderer(internal val activity: MainActivity, internal val vm: AppVi
     internal val uid get() = vm.user?.id.orEmpty()
 
     fun overview(b: FragmentOverviewBinding) = with(b) {
-        val today = vm.tasks.values.flatten().count { it.isAssigned(uid) && it.status != TaskStatus.DONE && WorkPolicy.daysLeft(it) == 0L }
+        val today = vm.projects.values.filter { !it.isCompleted }.flatMap { vm.tasks[it.id].orEmpty() }.count { it.isAssigned(uid) && it.status != TaskStatus.DONE && WorkPolicy.daysLeft(it) == 0L }
         greeting.text = "${vm.user?.name}님,\n${if (today > 0) "오늘 마감이 ${today}건 있어요" else "오늘의 업무를 확인해요"}"
         loadingProjects.show(vm.projectsLoading)
-        emptyProjects.display("참여 중인 프로젝트가 없어요", "프로젝트를 만들거나 초대코드로 참여해 보세요.", vm.projects.isEmpty() && !vm.projectsLoading)
-        val sorted = WorkPolicy.orderedProjects(vm.projects.values, vm.tasks, uid)
+        val visible = vm.projects.values.filter { it.isCompleted == vm.completedProjectsSelected }
+        emptyProjects.display(if (vm.completedProjectsSelected) "완료한 프로젝트가 없어요" else "진행 중인 프로젝트가 없어요",
+            if (vm.completedProjectsSelected) "팀장이 완료 처리한 프로젝트를 여기서 확인할 수 있어요." else "프로젝트를 만들거나 초대코드로 참여해 보세요.", visible.isEmpty() && !vm.projectsLoading)
+        projectTabs.onSelectionChanged = null
+        projectTabs.setOptions(listOf(
+            "진행 중 ${vm.projects.values.count { !it.isCompleted }}",
+            "완료 ${vm.projects.values.count { it.isCompleted }}",
+        ), listOf(R.id.active_projects, R.id.completed_projects))
+        projectTabs.select(if (vm.completedProjectsSelected) 1 else 0)
+        projectTabs.onSelectionChanged = { index ->
+            vm.completedProjectsSelected = index == 1
+            vm.overviewExpanded = false
+            vm.changed()
+        }
+        sort.text = if (vm.completedProjectsSelected) "최근 완료 순" else "가까운 마감 순"
+        val sorted = if (vm.completedProjectsSelected) visible.sortedByDescending { it.completedAt ?: it.createdAt }
+            else WorkPolicy.orderedProjects(visible, vm.tasks, uid)
         if (projectList.adapter == null) { projectList.prepareList(); projectList.adapter = ProjectAdapter(vm) }
         (projectList.adapter as ProjectAdapter).apply {
             items = if (vm.overviewExpanded) sorted else sorted.take(3)
@@ -29,8 +44,7 @@ class ScreenRenderer(internal val activity: MainActivity, internal val vm: AppVi
         showMore.show(sorted.size > 3 && !vm.overviewExpanded)
         showMore.text = "프로젝트 ${sorted.size - 3}개 더 보기⌄"
         showMore.setOnClickListener { vm.overviewExpanded = true; vm.changed() }
-        joinProject.setOnClickListener { vm.openForm(Form.JOIN) }
-        createProject.setOnClickListener { vm.openForm(Form.PROJECT) }
+        createProject.setOnClickListener { activity.toggleProjectRegistrationMenu() }
     }
 
     fun home(b: FragmentHomeBinding) = with(b) {
@@ -158,9 +172,24 @@ class ScreenRenderer(internal val activity: MainActivity, internal val vm: AppVi
         fileCondition.text = if (task.requireAttachment) "결과 파일 제출 필수" else "결과 파일 첨부는 선택이에요"
         progressNote.text = task.progressNote.takeIf { it.isNotBlank() }?.let { "진행 상황  ·  $it" }.orEmpty()
         progressNote.show(task.progressNote.isNotBlank())
+        vm.watchTaskHistory(task)
         val history = buildList {
+            fun eventLabel(type: String) = when(type) {
+                "SUBMITTED" -> "완료 보고를 제출하고 검토를 요청했어요"
+                "APPROVED" -> "검토자가 완료를 승인했어요"
+                "CHANGES_REQUESTED" -> "검토자가 보완을 요청했어요"
+                "REOPENED" -> "팀장이 업무를 다시 열었어요"
+                else -> "업무 상태가 변경되었어요"
+            }
+            vm.taskEvents.forEach { event -> event.createdAt?.let { add(it to eventLabel(event.type)) } }
+            // Older tasks already have server timestamps, even without event documents.
+            task.submittedAt?.takeIf { time -> vm.taskEvents.none { it.type == "SUBMITTED" && it.createdAt == time } }
+                ?.let { add(it to eventLabel("SUBMITTED")) }
+            task.reviewedAt?.takeIf { time -> vm.taskEvents.none { it.createdAt == time && it.type in listOf("APPROVED", "CHANGES_REQUESTED") } }
+                ?.let { add(it to if (task.completedAt == it) eventLabel("APPROVED") else "검토자가 검토 결과를 남겼어요") }
+            task.completedAt?.takeIf { it != task.reviewedAt }?.let { add(it to eventLabel("APPROVED")) }
             task.createdAt?.let { add(it to "${vm.currentMembers.find { m -> m.userId == task.createdBy }?.name ?: "팀원"}님이 업무를 등록했어요") }
-            task.updatedAt?.takeIf { updated -> task.createdAt == null || updated.seconds > task.createdAt.seconds || updated.nanoseconds > task.createdAt.nanoseconds }
+            task.updatedAt?.takeIf { updated -> updated != task.createdAt && updated != task.submittedAt && updated != task.reviewedAt && updated != task.completedAt && vm.taskEvents.none { it.createdAt == updated } }
                 ?.let { add(it to "업무 정보가 수정되었어요") }
         }.sortedByDescending { it.first }
         taskTabHistory.text = "기록 ${history.size}"
@@ -174,7 +203,7 @@ class ScreenRenderer(internal val activity: MainActivity, internal val vm: AppVi
             val textColumn = android.widget.LinearLayout(root.context).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(root.context.dp(12), 0, 0, root.context.dp(18)) }
             textColumn.addView(android.widget.TextView(root.context).apply { text = label; setTextColor(Palette.ink); textSize = 14f })
             textColumn.addView(android.widget.TextView(root.context).apply {
-                text = timestamp.toDate().toInstant().atZone(com.jsh.magamyojeong.data.KOREA_ZONE).format(java.time.format.DateTimeFormatter.ofPattern("MM.dd a h:mm", java.util.Locale.KOREAN))
+                text = timestamp.toDate().toInstant().atZone(com.jsh.magamyojeong.data.KOREA_ZONE).format(java.time.format.DateTimeFormatter.ofPattern("yyyy.MM.dd a h:mm:ss", java.util.Locale.KOREAN))
                 setTextColor(Palette.muted); textSize = 12f; setPadding(0, root.context.dp(5), 0, 0)
             })
             row.addView(markerColumn, android.widget.LinearLayout.LayoutParams(root.context.dp(12), android.widget.LinearLayout.LayoutParams.WRAP_CONTENT))

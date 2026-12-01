@@ -148,6 +148,8 @@ class MidtermRepository(private val backend: FirebaseBackend) {
                             d.getString("createdBy").orEmpty(),
                             d.getTimestamp("deadline"),
                             d.getTimestamp("createdAt"),
+                            d.getString("status") ?: "ACTIVE",
+                            d.getTimestamp("completedAt"),
                         )
                     else null,
                     null,
@@ -155,6 +157,31 @@ class MidtermRepository(private val backend: FirebaseBackend) {
             }
             .addOnFailureListener { done(null, it) }
     }
+
+    fun watchProject(id: String, done: (Project?, Exception?) -> Unit): ListenerRegistration =
+        db.collection("projects")
+            .document(id)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) { done(null, error); return@addSnapshotListener }
+                val d = snapshot
+                done(
+                    if (d.exists())
+                        Project(
+                            d.id,
+                            d.getString("projectName").orEmpty(),
+                            d.getString("description").orEmpty(),
+                            d.getString("inviteCode").orEmpty(),
+                            d.getString("createdBy").orEmpty(),
+                            d.getTimestamp("deadline"),
+                            d.getTimestamp("createdAt"),
+                            d.getString("status") ?: "ACTIVE",
+                            d.getTimestamp("completedAt"),
+                        )
+                    else null,
+                    null,
+                )
+            }
+
 
     fun watchTasks(
         projectId: String,
@@ -188,6 +215,10 @@ class MidtermRepository(private val backend: FirebaseBackend) {
                             d.getString("reviewNote").orEmpty(),
                             d.getTimestamp("updatedAt"),
                             d.getString("progressNote").orEmpty(),
+                            d.getTimestamp("submittedAt"),
+                            d.getTimestamp("reviewedAt"),
+                            d.getTimestamp("completedAt"),
+                            d.getString("reviewedBy").orEmpty(),
                         )
                     },
                     error,
@@ -244,6 +275,27 @@ class MidtermRepository(private val backend: FirebaseBackend) {
                 error,
             )
         }
+
+    fun updateProject(project: Project, name: String, description: String, deadline: LocalDate?, done: (Result<Unit>) -> Unit) {
+        db.collection("projects").document(project.id).update(mapOf(
+            "projectName" to name.trim(), "description" to description.trim(),
+            "deadline" to (deadline?.let(WorkPolicy::dueDate) ?: FieldValue.delete()),
+            "updatedAt" to FieldValue.serverTimestamp(),
+        )).addOnSuccessListener { done(Result.success(Unit)) }.addOnFailureListener { done(Result.failure(it)) }
+    }
+
+    fun setProjectStatus(project: Project, status: String, done: (Result<Unit>) -> Unit) {
+        require(status in listOf("ACTIVE", "COMPLETED", "DELETED"))
+        val ref = db.collection("projects").document(project.id)
+        db.runTransaction { tx ->
+            val latest = tx.get(ref)
+            check((latest.getString("status") ?: "ACTIVE") == project.status && project.status != "DELETED") { "프로젝트 상태가 변경됐어요. 다시 확인해 주세요." }
+            tx.update(ref, mapOf(
+                "status" to status, "updatedAt" to FieldValue.serverTimestamp(),
+                "completedAt" to if (status == "COMPLETED") FieldValue.serverTimestamp() else FieldValue.delete(),
+            ))
+        }.addOnSuccessListener { done(Result.success(Unit)) }.addOnFailureListener { done(Result.failure(it)) }
+    }
 
     fun createProject(
         name: String,
@@ -462,6 +514,7 @@ class MidtermRepository(private val backend: FirebaseBackend) {
                         )
                     }
                     tx.update(ref, changes)
+                    recordEvent(tx, task.id, "SUBMITTED")
                 }
                 .addOnSuccessListener { done(Result.success(Unit)) }
                 .addOnFailureListener { e ->
@@ -481,6 +534,17 @@ class MidtermRepository(private val backend: FirebaseBackend) {
                 .addOnFailureListener { done(Result.failure(it)) }
     }
 
+    fun watchTaskEvents(taskId: String, done: (List<TaskEvent>?, Exception?) -> Unit): ListenerRegistration =
+        db.collection("tasks").document(taskId).collection("events").addSnapshotListener { snapshot, error ->
+            done(snapshot?.documents?.map { TaskEvent(it.getString("type").orEmpty(), it.getTimestamp("createdAt"), it.getString("actorId").orEmpty()) }, error)
+        }
+
+    private fun recordEvent(tx: com.google.firebase.firestore.Transaction, taskId: String, type: String) {
+        tx.set(db.collection("tasks").document(taskId).collection("events").document(), mapOf(
+            "type" to type, "actorId" to uid.orEmpty(), "createdAt" to FieldValue.serverTimestamp(),
+        ))
+    }
+
     fun saveProgress(task: WorkTask, note: String, done: (Result<Unit>) -> Unit) {
         val ref = db.collection("tasks").document(task.id)
         db.runTransaction { tx ->
@@ -498,6 +562,7 @@ class MidtermRepository(private val backend: FirebaseBackend) {
             check(latest.getString("status") == "IN_REVIEW" && latest.getTimestamp("updatedAt") == task.updatedAt &&
                 latest.getString("reviewerId") == uid && uid !in assigned) { "검토 권한과 최신 업무 상태를 확인해 주세요." }
             check(approve || note.trim().isNotEmpty()) { "보완 요청 이유를 입력해 주세요." }
+            recordEvent(tx, task.id, if (approve) "APPROVED" else "CHANGES_REQUESTED")
             tx.update(ref, mapOf("status" to if (approve) "DONE" else "IN_PROGRESS",
                 "reviewNote" to note.trim(), "reviewedBy" to uid.orEmpty(),
                 "reviewedAt" to FieldValue.serverTimestamp(), "updatedAt" to FieldValue.serverTimestamp(),
@@ -512,6 +577,7 @@ class MidtermRepository(private val backend: FirebaseBackend) {
             val membership = tx.get(db.collection("project_members").document("${task.projectId}:$uid"))
             check(membership.getString("role") == "LEADER" && latest.getString("status") == "DONE" &&
                 latest.getTimestamp("updatedAt") == task.updatedAt) { "팀장만 완료된 업무를 다시 열 수 있어요." }
+            recordEvent(tx, task.id, "REOPENED")
             tx.update(ref, mapOf("status" to "IN_PROGRESS", "completedAt" to FieldValue.delete(),
                 "reviewNote" to "결과 수정으로 다시 열린 업무예요. 수정 후 재검토를 요청해 주세요.", "updatedAt" to FieldValue.serverTimestamp()))
         }.addOnSuccessListener { done(Result.success(Unit)) }.addOnFailureListener { done(Result.failure(it)) }

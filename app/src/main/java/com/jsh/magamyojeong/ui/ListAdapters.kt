@@ -25,18 +25,32 @@ class ProjectAdapter(private val vm: AppViewModel) : RecyclerView.Adapter<Projec
         val ink = Palette.ink
         val muted = Palette.muted
         projectName.text = p.projectName
+        projectStatus.text = when { p.isCompleted -> "완료 · 보관됨"; p.isOverdue() -> "마감 지남 · ${p.deadline?.let(WorkPolicy::localDay)}"; p.deadline != null -> "${WorkPolicy.localDay(p.deadline)} 마감"; else -> "진행 중" }
+        projectStatus.setTextColor(if (p.isOverdue()) Palette.red else muted)
         projectName.setTextColor(muted)
         chevron.setTextColor(0xFFA8B0BD.toInt())
-        nextLabel.text = if (next == null) "" else "내 다음 업무"
+        nextLabel.text = if (p.isCompleted) "완료 프로젝트" else if (next == null) "" else "내 다음 업무"
         nextLabel.setTextColor(muted)
-        nextTask.text = next?.title ?: if (p.id in vm.loadedTasks) "내 업무를 모두 마쳤어요" else "업무를 불러오는 중…"
+        nextTask.text = if (p.isCompleted) "보관된 업무와 자료 보기" else next?.title ?: if (p.id in vm.loadedTasks) "내 업무를 모두 마쳤어요" else "업무를 불러오는 중…"
         nextTask.setTextColor(ink)
-        due.text = next?.let { dueText(it) }.orEmpty()
+        due.text = if (p.isCompleted) "" else next?.let { dueText(it) }.orEmpty()
         due.setTextColor(if (next != null && WorkPolicy.daysLeft(next) <= 0) Palette.red else Palette.amber)
         counts.text = if (p.id !in vm.loadedTasks) "업무 현황을 불러오는 중이에요" else
             "프로젝트 남은 작업 ${tasks.count { it.status != TaskStatus.DONE }} · 내 남은 작업 ${tasks.count { it.isAssigned(uid) && it.status != TaskStatus.DONE }}"
         counts.setTextColor(muted)
         root.setOnClickListener { vm.selectProject(p.id) }
+        root.setOnLongClickListener(if (p.createdBy == uid) android.view.View.OnLongClickListener {
+            if (!vm.busy) showProjectMenu(it, vm, p)
+            true
+        } else null)
+        androidx.core.view.ViewCompat.replaceAccessibilityAction(root,
+            androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+            if (p.createdBy == uid) "프로젝트 관리" else null,
+            if (p.createdBy == uid) androidx.core.view.accessibility.AccessibilityViewCommand { view, _ ->
+                if (!vm.busy) showProjectMenu(view, vm, p)
+                true
+            } else null)
+
     }
 }
 

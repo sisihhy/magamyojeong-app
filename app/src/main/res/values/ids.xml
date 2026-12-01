@@ -1,1 +1,7 @@
-<resources><item name="priority_low" type="id"/><item name="priority_normal" type="id"/><item name="priority_high" type="id"/></resources>
+<resources>
+    <item name="priority_low" type="id" />
+    <item name="priority_normal" type="id" />
+    <item name="priority_high" type="id" />
+    <item name="active_projects" type="id" />
+    <item name="completed_projects" type="id" />
+</resources>

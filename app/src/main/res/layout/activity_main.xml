@@ -170,6 +170,20 @@
             android:background="@drawable/bg_white"
             android:elevation="8dp">
             <TextView
+                android:id="@+id/quick_project"
+                android:layout_width="match_parent" android:layout_height="58dp"
+                android:gravity="center_vertical" android:drawableStart="@drawable/ic_folder"
+                android:drawablePadding="12dp" android:drawableTint="@color/black"
+                android:text="프로젝트 생성" android:textSize="14sp" android:textStyle="bold"
+                android:textColor="@color/black" android:visibility="gone" />
+            <TextView
+                android:id="@+id/quick_join"
+                android:layout_width="match_parent" android:layout_height="58dp"
+                android:gravity="center_vertical" android:drawableStart="@drawable/ic_team"
+                android:drawablePadding="12dp" android:drawableTint="@color/black"
+                android:text="초대코드로 참여" android:textSize="14sp" android:textStyle="bold"
+                android:textColor="@color/black" android:visibility="gone" />
+            <TextView
                 android:id="@+id/quick_task"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"

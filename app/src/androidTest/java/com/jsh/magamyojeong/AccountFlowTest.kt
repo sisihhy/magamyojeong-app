@@ -203,7 +203,8 @@ class AccountFlowTest {
                 assertNotEquals(ownerId, vm.user!!.id)
                 assertFalse(vm.projects.containsKey(projectId))
             }
-            onView(withText("초대코드로 참여하기")).perform(scrollTo(), click())
+            onView(withId(R.id.create_project)).perform(click())
+            onView(withText("초대코드로 참여")).perform(click())
             onView(withHint("초대코드 *")).perform(replaceText(invite), closeSoftKeyboard())
             onView(allOf(withId(android.R.id.button1), isDisplayed())).perform(click())
             waitText("공지사항")

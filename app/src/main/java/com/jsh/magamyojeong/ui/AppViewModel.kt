@@ -109,6 +109,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var projectId = ""
     var taskId = ""
     var taskHistoryTabSelected = false
+    var taskEvents: List<TaskEvent> = emptyList()
+    private var taskEventListener: ListenerRegistration? = null
+    private var taskEventId = ""
+    var completedProjectsSelected = false
+    var editingProject: Project? = null
     var materialId = ""
     var taskOriginTab = Tab.WORK
 
@@ -157,6 +162,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var fileImporting = false
     val scrollPositions = mutableMapOf<String, Int>()
     private var rootListener: ListenerRegistration? = null
+    private val projectListeners = mutableMapOf<String, ListenerRegistration>()
     private val taskListeners = mutableMapOf<String, ListenerRegistration>()
     private var announcementListener: ListenerRegistration? = null
     private var memberListener: ListenerRegistration? = null
@@ -279,6 +285,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         rootListener = null
         taskListeners.values.forEach { it.remove() }
         taskListeners.clear()
+        taskEventListener?.remove(); taskEventListener = null; taskEvents = emptyList(); taskEventId = ""
+        projectListeners.values.forEach { it.remove() }; projectListeners.clear()
+        completedProjectsSelected = false; editingProject = null
         announcementListener?.remove()
         announcementListener = null
         memberListener?.remove()
@@ -338,6 +347,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         featureListeners.values.flatten().forEach { it.remove() }; featureListeners.clear()
         taskListeners.values.forEach { it.remove() }
         taskListeners.clear()
+        taskEventListener?.remove(); taskEventListener = null; taskEvents = emptyList(); taskEventId = ""
+        projectListeners.values.forEach { it.remove() }; projectListeners.clear()
+        completedProjectsSelected = false; editingProject = null
         queryError = ""
         if (user != null) {
             watchProjects()
@@ -379,6 +391,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     .filterNot { it in valid }
                     .forEach {
                         projects.remove(it)
+                        projectListeners.remove(it)?.remove()
                         tasks.remove(it)
                         loadedTasks.remove(it)
                         taskListeners.remove(it)?.remove()
@@ -395,16 +408,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 var pending = valid.size
                 valid.forEach { id ->
                     watchFeatures(id, accountEpoch)
-                    repo.loadProject(id) { p, error ->
+                    projectListeners.remove(id)?.remove()
+                    var initialProject = true
+                    projectListeners[id] = repo.watchProject(id) { p, error ->
                         if (
                             generation != projectGeneration ||
                                 accountEpoch != authGeneration ||
                                 user?.id != u.id
                         )
-                            return@loadProject
-                        if (p != null) projects[id] = p
+                            return@watchProject
+                        if (error == null) {
+                            if (p != null && !p.isDeleted) projects[id] = p else projects.remove(id)
+                        }
+                        if (p?.isDeleted == true && projectId == id) { projectId = ""; page = Page.OVERVIEW }
                         if (error != null) queryError = friendly(error)
-                        pending--
+                        if (initialProject) { pending--; initialProject = false }
                         projectsLoading = pending > 0
                         changed()
                     }
@@ -582,10 +600,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         changed()
     }
 
+    fun watchTaskHistory(task: WorkTask) {
+        if (taskEventId == task.id) return
+        taskEventId = task.id
+        taskEventListener?.remove(); taskEvents = emptyList()
+        val epoch = authGeneration
+        taskEventListener = repo.watchTaskEvents(task.id) { events, error ->
+            if (epoch == authGeneration && taskId == task.id) {
+                if (error != null) queryError = friendly(error) else taskEvents = events.orEmpty()
+                changed()
+            }
+        }
+    }
+
     fun openTask(task: WorkTask) {
         detailHistory.addLast(Route(page, tab, taskId, materialId, projectId))
         taskOriginTab = tab
         taskId = task.id
+        watchTaskHistory(task)
         taskHistoryTabSelected = false
         page = Page.TASK
         changed()
@@ -630,6 +662,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         changed()
     }
 
+    fun editProject(project: Project) {
+        if (project.createdBy != user?.id) return
+        openForm(Form.PROJECT, mapOf("_projectId" to project.id, "name" to project.projectName, "description" to project.description,
+            "date" to (project.deadline?.let { WorkPolicy.localDay(it).toString() } ?: "")))
+        editingProject = project
+        changed()
+    }
+
+    fun changeProjectStatus(project: Project, status: String) {
+        if (busy || project.createdBy != user?.id) return
+        val epoch = authGeneration
+        busy = true; changed()
+        repo.setProjectStatus(project, status) { result ->
+            if (epoch != authGeneration) return@setProjectStatus
+            busy = false
+            result.onSuccess {
+                if (status == "DELETED") projects.remove(project.id)
+                else projects[project.id] = (projects[project.id] ?: project).copy(status = status)
+                completedProjectsSelected = status == "COMPLETED"
+                overviewExpanded = false
+                message = when(status) { "COMPLETED" -> "완료 프로젝트에 보관했어요."; "DELETED" -> "프로젝트를 삭제했어요."; else -> "프로젝트를 다시 열었어요." }
+            }.onFailure { queryError = friendly(it) }
+            changed()
+        }
+    }
+
     fun openForm(value: Form, initial: Map<String, String> = emptyMap()) {
         if (value == Form.TASK && currentMembers.isEmpty()) {
             message = "구성원 정보를 불러온 뒤 다시 등록해 주세요."
@@ -637,6 +695,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         editingMaterial = null; editingEvent = null
+        editingProject = if (value == Form.PROJECT) projects[initial["_projectId"]] else null
         fields.clear()
         fields.putAll(initial)
         replaceAttachment(null)
@@ -780,12 +839,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             Form.PROJECT -> {
                 val name = fields["name"].orEmpty().trim()
                 if (name.length !in 1..80) return invalid("프로젝트 이름은 1~80자로 입력해 주세요.")
-                val deadline =
-                    fields["date"]?.takeIf { it.isNotEmpty() }?.let { LocalDate.parse(it) }
+                val description = fields["description"].orEmpty()
+                if (description.length > 2000) return invalid("프로젝트 설명은 2000자 이내로 입력해 주세요.")
+                val deadline = fields["date"]?.takeIf { it.isNotEmpty() }?.let {
+                    runCatching { LocalDate.parse(it) }.getOrNull() ?: return invalid("마감일을 확인해 주세요.")
+                }
                 busy = true
                 formError = ""
                 changed()
-                repo.createProject(name, fields["description"].orEmpty(), deadline, u) { result ->
+                val editing = editingProject
+                if (editing != null) {
+                    repo.updateProject(editing, name, description, deadline) { result ->
+                        finish(result) {
+                            projects[editing.id] = editing.copy(projectName = name, description = description.trim(), deadline = deadline?.let(WorkPolicy::dueDate))
+                            editingProject = null
+                            message = "프로젝트를 수정했어요."
+                        }
+                    }
+                    return
+                }
+                repo.createProject(name, description, deadline, u) { result ->
                     finish(result) {
                         result.getOrNull()?.let { selectProject(it) }
                         message = "프로젝트를 만들었어요. 초대코드를 공유해 보세요."

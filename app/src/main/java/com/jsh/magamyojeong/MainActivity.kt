@@ -105,6 +105,8 @@ class MainActivity : AppCompatActivity() {
         binding.quickMenu.setOnClickListener { }
         binding.quickClose.background = rounded(Color.WHITE, 24)
         binding.quickClose.setOnClickListener { setQuickMenuOpen(false) }
+        binding.quickProject.setOnClickListener { setQuickMenuOpen(false); vm.openForm(Form.PROJECT) }
+        binding.quickJoin.setOnClickListener { setQuickMenuOpen(false); vm.openForm(Form.JOIN) }
         binding.quickTask.setOnClickListener { setQuickMenuOpen(false); vm.openForm(Form.TASK) }
         binding.quickMaterial.setOnClickListener { setQuickMenuOpen(false); vm.openForm(Form.MATERIAL) }
         binding.quickAnnouncement.setOnClickListener {
@@ -134,11 +136,30 @@ class MainActivity : AppCompatActivity() {
             }
         })
     }
+    fun toggleProjectRegistrationMenu() {
+        if (vm.page == Page.OVERVIEW) setQuickMenuOpen(binding.quickOverlay.visibility != View.VISIBLE)
+    }
     private fun setQuickMenuOpen(open: Boolean) {
-        val canRegister = vm.user != null && vm.page == Page.PROJECT && vm.form == null
+        val overview = vm.page == Page.OVERVIEW
+        val canRegister = vm.user != null && vm.form == null && (overview || vm.page == Page.PROJECT)
         val expanded = open && canRegister
+        binding.quickProject.show(overview)
+        binding.quickJoin.show(overview)
+        binding.quickTask.show(!overview)
+        binding.quickMaterial.show(!overview)
+        binding.quickMeeting.show(!overview)
+        binding.quickAnnouncement.show(!overview && vm.isLeader)
+        (binding.quickMenu.layoutParams as FrameLayout.LayoutParams).apply {
+            bottomMargin = dp(if (overview) 88 else 136)
+            binding.quickMenu.layoutParams = this
+        }
+        (binding.quickClose.layoutParams as FrameLayout.LayoutParams).apply {
+            bottomMargin = dp(if (overview) 24 else 76)
+            binding.quickClose.layoutParams = this
+        }
         binding.quickOverlay.show(expanded)
-        binding.addButton.show(canRegister && !expanded)
+        binding.addButton.show(canRegister && !overview && !expanded)
+        binding.root.findViewById<View>(R.id.create_project)?.show(canRegister && overview && !expanded)
     }
     private val reminderRefresh = object : Runnable {
         override fun run() { scheduleRender(); binding.root.postDelayed(this,30_000) }
@@ -201,14 +222,11 @@ class MainActivity : AppCompatActivity() {
         binding.loading.show(vm.busy || vm.projectsLoading || (vm.page!=Page.OVERVIEW && vm.page!=Page.INBOX && vm.page!=Page.MEETING && vm.featureLoading))
         val inProject = vm.user != null && vm.page != Page.OVERVIEW && vm.page != Page.INBOX && vm.page != Page.MEETING
         binding.navCard.show(inProject && vm.page != Page.TASK && vm.form == null)
-        val canRegister = inProject && vm.page == Page.PROJECT && vm.form == null
-        if (!canRegister) setQuickMenuOpen(false)
-        binding.addButton.show(canRegister && binding.quickOverlay.visibility != View.VISIBLE)
+        setQuickMenuOpen(binding.quickOverlay.visibility == View.VISIBLE)
         val tabId = when (vm.tab) {
             Tab.HOME -> R.id.homeFragment; Tab.WORK -> R.id.workFragment
             Tab.MATERIALS -> R.id.materialsFragment; Tab.CALENDAR -> R.id.calendarFragment; Tab.TEAM -> R.id.teamFragment
         }
-        binding.quickAnnouncement.show(vm.isLeader)
         binding.nav.select(tabId)
         binding.queryError.show(vm.queryError.isNotBlank())
         binding.errorText.text = vm.queryError
@@ -354,7 +372,7 @@ class MainActivity : AppCompatActivity() {
             Form.MATERIAL -> if(vm.editingMaterial==null) "자료 등록" else "자료 수정"
             Form.EVENT -> if(vm.editingEvent==null) "일정 등록" else "일정 수정"
             Form.POLL -> "회의 시간 투표 만들기"
-            Form.PROJECT -> "프로젝트 만들기"; Form.JOIN -> "초대코드로 참여"
+            Form.PROJECT -> if (vm.editingProject != null) "프로젝트 수정" else "프로젝트 만들기"; Form.JOIN -> "초대코드로 참여"
             Form.TASK -> "업무 등록"; Form.EDIT_TASK -> "업무 수정"; Form.COMPLETE -> "완료 검토 요청"
             Form.PROGRESS -> "진행 내용 기록"; Form.ANNOUNCEMENT -> "공지 등록"; Form.REVIEW -> if (vm.fields["approve"] == "true") "완료 승인" else "보완 요청"
         }

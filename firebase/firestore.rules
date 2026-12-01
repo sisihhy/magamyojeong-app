@@ -30,6 +30,16 @@ service cloud.firestore {
     }
     match /projects/{id} {
       allow get: if member(id);
+      allow update: if leader(id) && resource.data.get('status','ACTIVE') != 'DELETED'
+        && request.resource.data.updatedAt == request.time && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['projectName','description','deadline','updatedAt'])
+            && text(request.resource.data.projectName,80) && request.resource.data.description is string
+            && request.resource.data.description.size() <= 2000
+            && (!('deadline' in request.resource.data) || request.resource.data.deadline is timestamp))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','completedAt','updatedAt'])
+            && request.resource.data.status in ['ACTIVE','COMPLETED','DELETED']
+            && (request.resource.data.status == 'COMPLETED' ? request.resource.data.completedAt == request.time : !('completedAt' in request.resource.data)))
+        );
       allow create: if signed() && request.resource.data.keys().hasAll(['projectName','description','inviteCode','createdBy','createdAt','updatedAt']) && request.resource.data.keys().hasOnly(['projectName','description','inviteCode','createdBy','createdAt','updatedAt','deadline']) && text(request.resource.data.projectName,80) && request.resource.data.description is string && request.resource.data.description.size() <= 2000 && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time && (!('deadline' in request.resource.data) || request.resource.data.deadline is timestamp) && getAfter(membership(id,request.auth.uid)).data.role == 'LEADER' && getAfter(/databases/$(database)/documents/project_invites/$(request.resource.data.inviteCode)).data.projectId == id;
     }
     match /project_members/{id} {
@@ -37,7 +47,7 @@ service cloud.firestore {
       allow list: if signed() && (resource.data.userId == request.auth.uid || member(resource.data.projectId));
       allow create: if signed() && request.resource.data.keys().hasAll(['projectId','userId','displayName','role','joinedAt']) && request.resource.data.keys().hasOnly(['projectId','userId','displayName','role','joinedAt','joinCode']) && request.resource.data.userId == request.auth.uid && id == request.resource.data.projectId + ':' + request.auth.uid && text(request.resource.data.displayName,30) && request.resource.data.joinedAt == request.time && (
         (request.resource.data.role == 'LEADER' && getAfter(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.createdBy == request.auth.uid)
-        || (request.resource.data.role == 'MEMBER' && request.resource.data.joinCode is string && get(/databases/$(database)/documents/project_invites/$(request.resource.data.joinCode)).data.projectId == request.resource.data.projectId));
+        || (request.resource.data.role == 'MEMBER' && get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.get('status','ACTIVE') == 'ACTIVE' && request.resource.data.joinCode is string && get(/databases/$(database)/documents/project_invites/$(request.resource.data.joinCode)).data.projectId == request.resource.data.projectId));
     }
     function assigned(t) { return request.auth.uid in t.get('assigneeIds', [t.assigneeId]); }
     function validPeople(p, ids) {
@@ -62,6 +72,19 @@ service cloud.firestore {
       return text(t.title,120) && t.description is string && t.description.size() <= 2000
         && t.dueDate is timestamp && t.priority in ['HIGH','NORMAL','LOW']
         && t.completionCriteria is string && t.completionCriteria.size() <= 2000;
+    }
+    match /tasks/{id}/events/{eventId} {
+      function before() { return get(/databases/$(database)/documents/tasks/$(id)).data; }
+      function after() { return getAfter(/databases/$(database)/documents/tasks/$(id)).data; }
+      allow read: if member(before().projectId);
+      allow create: if member(before().projectId)
+        && request.resource.data.keys().hasOnly(['type','actorId','createdAt'])
+        && request.resource.data.actorId == request.auth.uid && request.resource.data.createdAt == request.time
+        && after().updatedAt == request.time && before().updatedAt != after().updatedAt
+        && ((request.resource.data.type == 'SUBMITTED' && assigned(before()) && before().status == 'IN_PROGRESS' && after().status == 'IN_REVIEW')
+          || (before().status == 'IN_REVIEW' && before().reviewerId == request.auth.uid && !assigned(before())
+            && ((request.resource.data.type == 'APPROVED' && after().status == 'DONE') || (request.resource.data.type == 'CHANGES_REQUESTED' && after().status == 'IN_PROGRESS')))
+          || (request.resource.data.type == 'REOPENED' && leader(before().projectId) && before().status == 'DONE' && after().status == 'IN_PROGRESS'));
     }
     match /tasks/{id} {
       allow read: if member(resource.data.projectId);

@@ -101,7 +101,8 @@ class ClassroomStructureTest {
             }
             onView(withText("구조 검사 업무 9")).perform(scrollTo(), click())
             waitText("업무 시작하기")
-            onView(withId(R.id.edit_task)).perform(scrollTo(), click())
+            onView(withId(R.id.task_detail_menu)).perform(click())
+            onView(withText("업무 수정")).perform(click())
             onView(withHint("업무 제목 *")).check(matches(withText("구조 검사 업무 9")))
             onView(withHint("업무 제목 *")).perform(click(), replaceText("수정된 마지막 업무"), closeSoftKeyboard())
             onView(allOf(withId(android.R.id.button1), withEffectiveVisibility(Visibility.VISIBLE))).perform(click())
@@ -112,7 +113,8 @@ class ClassroomStructureTest {
             }
             onView(withText("수정된 마지막 업무")).perform(scrollTo(), click())
             waitText("업무 시작하기")
-            onView(withId(R.id.delete_task)).perform(scrollTo(), click())
+            onView(withId(R.id.task_detail_menu)).perform(click())
+            onView(withText("업무 삭제")).perform(click())
             onView(allOf(withText("삭제"), isDisplayed())).perform(click())
             waitText("업무")
             onView(withText("내 업무")).perform(scrollTo(), click())
