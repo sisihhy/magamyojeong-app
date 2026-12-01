@@ -8,6 +8,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.*
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.gms.tasks.Tasks
@@ -76,6 +77,8 @@ class MeetingFlowTest {
             waitFor {scenario.onActivity {val vm=ViewModelProvider(it)[AppViewModel::class.java];assertEquals(Page.PROJECT,vm.page);assertEquals(1,vm.currentEvents.size);assertTrue(vm.inbox.any {item->item.key.startsWith("EVENT_REMINDER:")})}}
             val direct=Tasks.await(backend.db.collection("calendar_events").whereEqualTo("projectId",pid).get(Source.SERVER),20,TimeUnit.SECONDS).documents.single()
             assertEquals("ONLINE",direct.getString("meetingMode"));assertEquals(10L,direct.getLong("reminderMinutes"));assertEquals("중간 결과를 확인해요",direct.getString("memo"));assertEquals(2,(direct.get("attendeeIds") as List<*>).size)
+            // The save notice is anchored above navigation and can cover the registration button.
+            waitFor { onView(withId(com.google.android.material.R.id.snackbar_text)).check(doesNotExist()) }
             onView(withId(R.id.add_button)).perform(click());onView(withId(R.id.quick_meeting)).perform(click())
             onView(withId(R.id.choice_poll)).perform(click());onView(withId(R.id.meeting_submit)).perform(click())
             onView(withId(R.id.meeting_title)).perform(replaceText("팀 회의 시간 투표"),closeSoftKeyboard())

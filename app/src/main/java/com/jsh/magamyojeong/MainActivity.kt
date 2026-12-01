@@ -46,6 +46,7 @@ import com.jsh.magamyojeong.ui.AppViewModel
 import com.jsh.magamyojeong.ui.AuthMode
 import com.jsh.magamyojeong.ui.FeatureForms
 import com.jsh.magamyojeong.ui.Form
+import com.jsh.magamyojeong.ui.MeetingFragment
 import com.jsh.magamyojeong.ui.Page
 import com.jsh.magamyojeong.ui.Palette
 import com.jsh.magamyojeong.ui.PlannerDialogs
@@ -216,8 +217,13 @@ class MainActivity : AppCompatActivity() {
                 putString("screenKey", routeKey)
             }, options.build())
         }
-        (navHost.childFragmentManager.primaryNavigationFragment as? ScreenFragment)?.let {
-            if (it.arguments?.getString("screenKey") == routeKey) it.refresh()
+        navHost.childFragmentManager.primaryNavigationFragment?.let { screen ->
+            if (screen.arguments?.getString("screenKey") == routeKey) {
+                when (screen) {
+                    is ScreenFragment -> screen.refresh()
+                    is MeetingFragment -> screen.refresh()
+                }
+            }
         }
         binding.loading.show(vm.busy || vm.projectsLoading || (vm.page!=Page.OVERVIEW && vm.page!=Page.INBOX && vm.page!=Page.MEETING && vm.featureLoading))
         val inProject = vm.user != null && vm.page != Page.OVERVIEW && vm.page != Page.INBOX && vm.page != Page.MEETING
